@@ -34,7 +34,7 @@ body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,
 .fl-badge{font-size:11px;color:var(--muted);background:#0d1525;border:1px solid var(--border);border-radius:3px;padding:1px 4px;flex-shrink:0;font-family:monospace}
 .fl-item.active .fl-badge{border-color:rgba(59,130,246,.3);color:var(--accent)}
 /* MIDDLE */
-.qcol{display:flex;flex-direction:column;overflow:hidden;min-height:0}
+.qcol{display:flex;flex-direction:column;overflow:hidden;min-height:0;height:calc(100vh - 52px)}
 .qtop{padding:14px 16px;border-bottom:1px solid var(--border);flex-shrink:0;background:rgba(10,14,26,.7)}
 .qtop-row1{display:flex;align-items:baseline;gap:8px;margin-bottom:10px}
 .qtag{font-size:12px;font-weight:700;text-transform:uppercase;color:var(--muted);background:#0d1525;border:1px solid var(--border);border-radius:3px;padding:2px 6px}
@@ -55,8 +55,11 @@ body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,
 .rbar{padding:7px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-shrink:0;background:rgba(10,14,26,.5)}
 .rinfo{font-size:16px;color:var(--muted)}.rinfo strong{color:var(--text)}
 .bsm{background:transparent;border:1px solid var(--border);color:var(--muted);border-radius:4px;padding:3px 9px;font-size:13px;cursor:pointer}
-.twrap{flex:1;overflow:auto;min-height:0}
-.twrap::-webkit-scrollbar{width:4px;height:4px}.twrap::-webkit-scrollbar-thumb{background:#333}
+.twrap{flex:1;overflow-y:scroll;overflow-x:auto;min-height:0}
+.twrap::-webkit-scrollbar{width:7px;height:7px}
+.twrap::-webkit-scrollbar-track{background:#0d1525}
+.twrap::-webkit-scrollbar-thumb{background:#4a7ab5;border-radius:4px;border:1px solid #0d1525}
+.twrap::-webkit-scrollbar-thumb:hover{background:#5a8aca}
 table{width:100%;border-collapse:collapse;font-size:16px}
 thead{position:sticky;top:0;z-index:2}
 th{background:#0f1a2e;color:var(--muted);font-size:12px;font-weight:600;text-transform:uppercase;padding:7px 10px;text-align:left;border-bottom:2px solid var(--border);white-space:nowrap;cursor:pointer}

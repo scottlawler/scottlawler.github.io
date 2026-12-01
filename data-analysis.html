@@ -689,12 +689,24 @@ function showTable(filter) {
   var tbody = rows.map(function(r,i){
     return '<tr class="clickable-row" data-idx="'+i+'" style="cursor:pointer">'+cols.map(function(c){return '<td>'+esc(r[c.k]||'')+'</td>';}).join('')+'<td style="color:var(--accent);font-size:12px;white-space:nowrap">View &#8250;</td></tr>';
   }).join('');
-  document.getElementById('tw').innerHTML = '<div style="overflow-x:auto"><table><thead>'+thead+'</thead><tbody>'+tbody+'</tbody></table></div>';
-  document.querySelectorAll('.clickable-row').forEach(function(tr){
-    tr.addEventListener('click',function(){ showRecordDetail(parseInt(this.dataset.idx)); });
-    tr.addEventListener('mouseover',function(){ this.style.background='rgba(96,165,250,.12)'; });
-    tr.addEventListener('mouseout',function(){ this.style.background=''; });
-  });
+  var twEl = document.getElementById('tw');
+  twEl.innerHTML = '<div style="overflow-x:auto"><table><thead>'+thead+'</thead><tbody>'+tbody+'</tbody></table></div>';
+  // Use event delegation so listener survives any subsequent innerHTML prepend
+  if (!twEl._detBound) {
+    twEl._detBound = true;
+    twEl.addEventListener('click', function(e) {
+      var row = e.target.closest('.clickable-row');
+      if (row) showRecordDetail(parseInt(row.dataset.idx));
+    });
+    twEl.addEventListener('mouseover', function(e) {
+      var row = e.target.closest('.clickable-row');
+      if (row) row.style.background='rgba(96,165,250,.12)';
+    });
+    twEl.addEventListener('mouseout', function(e) {
+      var row = e.target.closest('.clickable-row');
+      if (row) row.style.background='';
+    });
+  }
 }
 
 function fmtDOB_da(d){ if(!d||d.length<8) return d||'-'; return d.substring(4,6)+'/' +d.substring(6,8)+'/' +d.substring(0,4); }

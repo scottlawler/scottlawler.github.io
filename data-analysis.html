@@ -97,7 +97,7 @@ tr:hover td{background:var(--hover);cursor:pointer}
 .qex-chip:hover{background:rgba(59,130,246,.15);border-color:var(--blue);color:#fff}
 
 .qconds{display:flex;flex-wrap:wrap;gap:6px;padding:8px 0 4px;min-height:32px;align-items:center;}
-.qcond-chip{display:inline-flex;align-items:center;gap:5px;background:rgba(59,130,246,.12);border:1px solid rgba(59,130,246,.3);border-radius:12px;padding:4px 11px 4px 11px;font-size:14px;color:#ffffff;}
+.qcond-chip{display:inline-flex;align-items:center;gap:5px;background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.4);border-radius:12px;padding:4px 11px 4px 11px;font-size:14px;font-weight:700;color:#f59e0b;}
 .qcond-chip button{background:none;border:none;color:#ffffff;cursor:pointer;font-size:14px;padding:0 0 0 2px;line-height:1;}
 .qcond-chip button:hover{color:#f87171;}
 .qconds-empty{font-size:12px;color:var(--muted);font-style:italic;}
@@ -219,7 +219,7 @@ tr:hover td{background:var(--hover);cursor:pointer}
         <button class="qbtn-add" id="qb-add" onclick="addCondition()" disabled>+ Add</button>
         <button class="qbtn-run" id="qb-run" onclick="runMultiQuery()" disabled>Search</button>
       </div>
-      <div style="font-size:13px;font-weight:700;color:#ffffff;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;margin-top:12px;padding-bottom:4px;border-bottom:1px solid rgba(59,130,246,.2)">&#9654; Active Search Criteria</div>
+      <div style="font-size:13px;font-weight:700;color:#f59e0b;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;margin-top:12px;padding-bottom:4px;border-bottom:1px solid rgba(245,158,11,.35)">&#9654; Active Search Criteria</div>
       <div id="qconds-summary" style="display:none;background:rgba(59,130,246,.12);border:1px solid rgba(59,130,246,.35);border-radius:6px;padding:10px 14px;font-size:15px;font-weight:600;color:#ffffff;margin-bottom:6px"></div>
       <div class="qconds" id="qconds"><span class="qconds-empty">No filters yet — select a field and click + Add</span></div>
       <div class="ops">

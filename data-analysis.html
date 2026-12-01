@@ -24,7 +24,7 @@ body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,
 .fl-search{width:100%;background:#0d1525;border:2px solid #6a90c0;border-radius:5px;padding:6px 9px;color:var(--text);font-size:16px;outline:none}
 .fl-search:focus{border-color:var(--blue)}.fl-search::placeholder{color:#3a4a6a}
 .fl-body{flex:1;overflow-y:auto}
-.fl-body::-webkit-scrollbar{width:3px}.fl-body::-webkit-scrollbar-thumb{background:#333}
+.fl-body::-webkit-scrollbar{width:6px}.fl-body::-webkit-scrollbar-track{background:#0a0e1a}.fl-body::-webkit-scrollbar-thumb{background:#3a5272;border-radius:3px}.fl-body::-webkit-scrollbar-thumb:hover{background:#4a6a9a}
 .fl-ghdr{padding:7px 10px 3px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:var(--muted);background:#0d1525;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:1;display:flex;justify-content:space-between;cursor:pointer}
 .fl-ghdr:hover{color:var(--accent)}
 .fl-item{padding:6px 10px 6px 14px;cursor:pointer;font-size:16px;color:var(--text);border-left:2px solid transparent;display:flex;align-items:center;justify-content:space-between;gap:6px}
@@ -107,6 +107,10 @@ tr:hover td{background:var(--hover);cursor:pointer}
 .qbtn-run{background:linear-gradient(135deg,#1d4ed8,#3b82f6);border:none;color:#fff;border-radius:6px;padding:6px 18px;font-size:13px;font-weight:600;cursor:pointer;}
 .qbtn-run:hover{background:linear-gradient(135deg,#1e40af,#2563eb);}
 .qbtn-run:disabled{opacity:.35;cursor:not-allowed;}
+.qbtn-clear{background:transparent;border:1px solid rgba(239,68,68,.4);color:#f87171;border-radius:6px;padding:6px 12px;font-size:13px;cursor:pointer;}
+.qbtn-clear:hover{background:rgba(239,68,68,.1);border-color:#ef4444;}
+.qcond-group{display:inline-flex;align-items:center;gap:4px;margin-right:6px;margin-bottom:4px}
+.qcond-or{font-size:11px;font-weight:700;color:#f59e0b;padding:0 1px;user-select:none}
 
 /* ── Comprehensive Record Detail Panel ── */
 .det-panel{background:#0d1525;border:1px solid var(--border);border-radius:10px;padding:20px;margin:8px}
@@ -244,6 +248,7 @@ tr:hover td{background:var(--hover);cursor:pointer}
         <input class="qinput" id="qi" placeholder="Select a field to begin..." disabled autocomplete="off">
         <button class="qbtn-add" id="qb-add" onclick="addCondition()" disabled>+ Add</button>
         <button class="qbtn-run" id="qb-run" onclick="runMultiQuery()" disabled>Search</button>
+        <button class="qbtn-clear" onclick="clearQ()">Clear</button>
       </div>
       <div style="font-size:13px;font-weight:700;color:#f59e0b;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;margin-top:12px;padding-bottom:4px;border-bottom:1px solid rgba(245,158,11,.35)">&#9654; Active Search Criteria</div>
       <div id="qconds-summary" style="display:none;background:rgba(59,130,246,.12);border:1px solid rgba(59,130,246,.35);border-radius:6px;padding:10px 14px;font-size:15px;font-weight:600;color:#ffffff;margin-bottom:6px"></div>
@@ -535,10 +540,24 @@ function renderConditions() {
     runBtn.disabled = true;
     return;
   }
-  el.innerHTML = queryConditions.map(function(c, i) {
-    var opLabel = c.op==='eq'?'=':c.op==='co'?'contains':c.op==='sw'?'starts with':c.op;
-    return '<span class="qcond-chip">'+esc(c.label)+' <em style="opacity:.7">'+opLabel+'</em> '+esc(c.value)+'<button onclick="removeCondition('+i+')" title="Remove">×</button></span>';
-  }).join('');
+  // Group by field key; preserve insertion order of first appearance
+  var order = [], byKey = {};
+  queryConditions.forEach(function(c, i) {
+    if (!byKey[c.key]) { byKey[c.key] = []; order.push(c.key); }
+    byKey[c.key].push({ c:c, i:i });
+  });
+  var html = '';
+  order.forEach(function(key) {
+    var group = byKey[key];
+    html += '<span class="qcond-group">';
+    group.forEach(function(item, gi) {
+      var opLabel = item.c.op==='eq'?'=':item.c.op==='co'?'contains':item.c.op==='sw'?'starts with':item.c.op;
+      if (gi > 0) html += '<span class="qcond-or">OR</span>';
+      html += '<span class="qcond-chip">'+esc(item.c.label)+' <em style="opacity:.7">'+opLabel+'</em> '+esc(item.c.value)+'<button onclick="removeCondition('+item.i+')" title="Remove">×</button></span>';
+    });
+    html += '</span>';
+  });
+  el.innerHTML = html;
   runBtn.disabled = false;
 }
 
@@ -547,11 +566,9 @@ function addCondition() {
   var fld = S[gi].fields[fi];
   var val = document.getElementById('qi').value.trim();
   if (!val) return;
-  // Replace existing condition for same field, or add new
-  var existing = queryConditions.findIndex(function(c){ return c.key === fld.k; });
-  var cond = { key: fld.k, label: fld.l, value: val, op: op };
-  if (existing >= 0) queryConditions[existing] = cond;
-  else queryConditions.push(cond);
+  // Check for exact duplicate (same key + same value + same op) — don't double-add
+  var isDupe = queryConditions.some(function(c){ return c.key===fld.k && c.value.toLowerCase()===val.toLowerCase() && c.op===op; });
+  if (!isDupe) queryConditions.push({ key: fld.k, label: fld.l, value: val, op: op });
   renderConditions();
   document.getElementById('qi').value = '';
 }
@@ -572,44 +589,86 @@ var FIELD_TO_API = {
   addr_zip:     'zip',
   phone:        'phone'
 };
+// Build cartesian product of OR value sets for the live API
+function buildQuerySets(byKey) {
+  var apiEntries = [];
+  Object.keys(byKey).forEach(function(k) {
+    if (FIELD_TO_API[k]) apiEntries.push({ apiKey: FIELD_TO_API[k], values: byKey[k].map(function(item){ return item.value; }) });
+  });
+  if (!apiEntries.length) return [];
+  var sets = [{}];
+  apiEntries.forEach(function(entry) {
+    var next = [];
+    sets.forEach(function(s) {
+      entry.values.forEach(function(v) {
+        var copy = {}; Object.keys(s).forEach(function(k){ copy[k]=s[k]; });
+        copy[entry.apiKey] = v;
+        next.push(copy);
+      });
+    });
+    sets = next;
+  });
+  return sets;
+}
+
 async function runMultiQuery() {
   if (!queryConditions.length) return;
-  // Build API params from conditions (only TU-mapped fields go to live API)
-  var apiParams = { numberOfRecords: 50 };
-  var hasApiField = false;
+
+  // Group conditions by field key (supports OR within same field)
+  var order = [], byKey = {};
   queryConditions.forEach(function(c) {
-    if (FIELD_TO_API[c.key]) { apiParams[FIELD_TO_API[c.key]] = c.value; hasApiField = true; }
+    if (!byKey[c.key]) { byKey[c.key] = []; order.push(c.key); }
+    byKey[c.key].push(c);
   });
 
-  document.getElementById('rl').textContent = queryConditions.map(function(c){ return c.label+'='+c.value; }).join(' + ');
+  // Build human-readable label
+  var labelParts = order.map(function(key) {
+    var conds = byKey[key];
+    return conds[0].label + ' = ' + conds.map(function(c){ return c.value; }).join(' OR ');
+  });
+  document.getElementById('rl').textContent = labelParts.join(' + ');
   document.getElementById('rc').textContent = '…';
-  document.getElementById('tw').innerHTML = '<div class="empty"><div class="empty-icon">?</div><div>Querying Data Source.</div></div>';
+  document.getElementById('tw').innerHTML = '<div class="empty"><div class="empty-icon">⏳</div><div>Querying data source…</div></div>';
+
+  var hasApiField = order.some(function(k){ return FIELD_TO_API[k]; });
 
   if (hasApiField) {
-    var liveRows = await runTUQuery_multi(apiParams);
-    if (liveRows && liveRows.length > 0) {
-      results = liveRows;
+    // Build all query param combinations (cartesian product of OR values per API field)
+    var querySets = buildQuerySets(byKey);
+    var allRows = [], seen = {};
+    for (var qi = 0; qi < querySets.length; qi++) {
+      var params = { numberOfRecords: 50 };
+      Object.keys(querySets[qi]).forEach(function(k){ params[k] = querySets[qi][k]; });
+      var rows = await runTUQuery_multi(params);
+      if (rows && rows.length) {
+        rows.forEach(function(r) {
+          var dedupeKey = ((r.first_name||'')+'|'+(r.last_name||'')+'|'+(r.dob||'')).toLowerCase();
+          if (!seen[dedupeKey]) { seen[dedupeKey] = true; allRows.push(r); }
+        });
+      }
+    }
+    if (allRows.length) {
+      results = allRows;
       document.getElementById('rc').textContent = results.length + ' (live)';
       showTable(null);
-      // Prepend active criteria header to results
-      var _tw = document.getElementById('tw');
-      if(_tw && queryConditions.length>0){
-        var _ch='<div style="background:rgba(59,130,246,.07);border:1px solid rgba(59,130,246,.2);border-radius:6px;padding:8px 12px;margin-bottom:10px;font-size:12px;color:#93c5fd"><strong>Searching for:</strong> '+queryConditions.map(function(c){return esc(c.label)+' = <strong>'+esc(c.value)+'</strong>';}).join(' &nbsp;+&nbsp; ')+'</div>';
-        _tw.innerHTML = _ch + _tw.innerHTML;
-      }
       return;
     }
     _simPopupShown = false;
-    showSimWarning('TransUnion returned no results for this combination. Try broadening your search.');
+    showSimWarning('TransUnion returned no results. Try broadening your search.');
   }
-  // Sample data fallback with client-side filter
+
+  // Sample data fallback: AND across fields, OR within same field
   results = SAMPLE.filter(function(r) {
-    return queryConditions.every(function(c) {
-      var rv = String(r[c.key] || '');
-      if (c.op==='eq') return rv.toLowerCase() === c.value.toLowerCase();
-      if (c.op==='co') return rv.toLowerCase().includes(c.value.toLowerCase());
-      if (c.op==='sw') return rv.toLowerCase().startsWith(c.value.toLowerCase());
-      return true;
+    return order.every(function(key) {
+      return byKey[key].some(function(c) {
+        var rv = String(r[c.key] || '');
+        if (c.op==='eq') return rv.toLowerCase() === c.value.toLowerCase();
+        if (c.op==='co') return rv.toLowerCase().includes(c.value.toLowerCase());
+        if (c.op==='sw') return rv.toLowerCase().startsWith(c.value.toLowerCase());
+        if (c.op==='ge') return parseFloat(rv) >= parseFloat(c.value);
+        if (c.op==='le') return parseFloat(rv) <= parseFloat(c.value);
+        return false;
+      });
     });
   });
   document.getElementById('rc').textContent = results.length + ' (sample)';

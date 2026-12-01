@@ -108,6 +108,32 @@ tr:hover td{background:var(--hover);cursor:pointer}
 .qbtn-run:hover{background:linear-gradient(135deg,#1e40af,#2563eb);}
 .qbtn-run:disabled{opacity:.35;cursor:not-allowed;}
 
+/* ── Comprehensive Record Detail Panel ── */
+.det-panel{background:#0d1525;border:1px solid var(--border);border-radius:10px;padding:20px;margin:8px}
+.det-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:16px;gap:12px}
+.det-name{font-size:18px;font-weight:700;color:var(--text)}
+.det-sub{font-size:11px;color:var(--muted);margin-top:2px}
+.det-back{background:#1e3a5f;border:1px solid var(--border);color:var(--accent);border-radius:6px;padding:6px 14px;cursor:pointer;font-size:12px;white-space:nowrap;flex-shrink:0}
+.det-back:hover{background:#152d4a}
+.det-sec{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin:16px 0 8px;padding-bottom:4px;border-bottom:1px solid var(--border)}
+.det-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px 20px;margin-bottom:4px}
+.det-kv{display:flex;flex-direction:column;padding:4px 0}
+.det-k{font-size:11px;color:var(--muted);margin-bottom:1px;text-transform:uppercase;letter-spacing:.3px}
+.det-v{font-size:13px;color:var(--text);font-weight:500;word-break:break-word}
+.det-addr-list{display:flex;flex-direction:column;gap:6px;margin-bottom:4px}
+.det-addr{background:rgba(255,255,255,.025);border:1px solid var(--border);border-radius:5px;padding:7px 10px}
+.det-addr-primary{border-color:rgba(59,130,246,.4);background:rgba(59,130,246,.06)}
+.det-addr-line{font-size:13px;color:var(--text);font-weight:500}
+.det-addr-dates{font-size:11px;color:var(--muted);margin-top:2px}
+.det-assoc-grid{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.det-assoc-chip{background:rgba(59,130,246,.08);border:1px solid rgba(59,130,246,.25);border-radius:4px;padding:3px 10px;font-size:12px;color:var(--accent)}
+.det-assoc-rel{opacity:.6;font-style:italic}
+.det-raw-toggle{font-size:11px;color:var(--muted);cursor:pointer;margin-top:16px;padding:5px 0;border-top:1px solid var(--border);user-select:none}
+.det-raw-toggle:hover{color:var(--accent)}
+.det-raw{background:#060c18;border:1px solid var(--border);border-radius:5px;padding:10px;font-size:10px;color:var(--muted);font-family:monospace;overflow:auto;max-height:280px;margin-top:4px;white-space:pre-wrap;word-break:break-word}
+.det-note{font-size:11px;color:var(--muted);background:rgba(245,158,11,.06);border:1px solid rgba(245,158,11,.2);border-radius:5px;padding:8px 10px;margin-top:12px}
+.det-loading{padding:60px;text-align:center;color:var(--muted)}
+
 </style>
 <style id="ag-style">
 #auth-gate{display:flex;position:fixed;top:0;right:0;bottom:0;left:0;background:#0a0e1a;z-index:99999;align-items:center;justify-content:center;font-family:system-ui,-apple-system,sans-serif;}
@@ -675,32 +701,182 @@ function fmtDOB_da(d){ if(!d||d.length<8) return d||'-'; return d.substring(4,6)
 function fmtPhone_da(p){ if(!p) return '-'; var s=String(p).replace(/D/g,''); return s.length===10?'('+s.substring(0,3)+') '+s.substring(3,6)+'-'+s.substring(6):s; }
 function getArr_da(v){ if(!v) return []; return Array.isArray(v)?v:[v]; }
 
-function showRecordDetail(idx) {
-  var flat=results[idx]; var raw=rawResults[idx];
-  if(!flat) return;
-  var fullName=[flat.first_name,flat.middle_name,flat.last_name].filter(Boolean).join(' ');
-  function kv(label,val){ return '<div class="kv"><span style="color:var(--muted);font-size:12px">'+label+'</span><span style="font-weight:500">'+esc(String(val||'-'))+'</span></div>'; }
-  function sec(t){ return '<div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin:14px 0 6px">'+t+'</div>'; }
-  var html='<div style="background:#0d1525;border:1px solid var(--border);border-radius:10px;padding:20px;margin:8px">';
-  html+='<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">';
-  html+='<div><div style="font-size:18px;font-weight:700;color:var(--text)">'+esc(fullName)+'</div>';
-  html+='<div style="font-size:11px;color:var(--muted);margin-top:2px">Record '+(idx+1)+' of '+results.length+' &mdash; PersonSearch</div></div>';
-  html+='<button onclick="showTable(null)" style="background:#1e3a5f;border:1px solid var(--border);color:var(--accent);border-radius:6px;padding:6px 14px;cursor:pointer;font-size:12px">&larr; Back to Results</button></div>';
-  html+='<div class="split">';
-  html+='<div>'+sec('Identity')+kv('Full Name',fullName)+kv('Date of Birth',fmtDOB_da(flat.dob))+kv('SSN',flat.ssn||'-');
-  if(raw){ var names=getArr_da(raw.Names&&raw.Names.BasicName); if(names.length>1){ html+=sec('Also Known As'); names.slice(1).forEach(function(n){ html+=kv('',[(n.FirstName||''),(n.MiddleName||''),(n.LastName||'')].filter(Boolean).join(' ')); }); } }
-  html+='</div><div>'+sec('Contact');
-  if(raw){
-    getArr_da(raw.Addresses&&raw.Addresses.BasicAddressRecord).slice(0,5).forEach(function(a,i){ var adr=a&&a.Address; if(!adr) return; html+=kv(i===0?'Address':'Previous Address',[adr.Line1,adr.City,adr.State,adr.Zip].filter(Boolean).join(', ')); });
-    getArr_da(raw.Phones&&raw.Phones.BasicPhoneListing).slice(0,3).forEach(function(p,i){ html+=kv(i===0?'Phone':'Alt Phone',fmtPhone_da(p&&p.PhoneNumber)); });
-  } else {
-    html+=kv('Address',[flat.addr_street1,flat.addr_city,flat.addr_state,flat.addr_zip].filter(Boolean).join(', '));
-    html+=kv('Phone',fmtPhone_da(flat.phone));
+async function showRecordDetail(idx) {
+  var flat = results[idx];
+  if (!flat) return;
+  // Show loading indicator
+  document.getElementById('tw').innerHTML =
+    '<div class="det-loading"><div style="font-size:28px;margin-bottom:10px">&#8635;</div><div>Fetching full record from data source…</div></div>';
+
+  // Try a targeted re-fetch for this specific person to get the most complete record
+  var detailRaw = rawResults ? rawResults[idx] : null;
+  if (flat._source === 'TU Live' && (flat.first_name || flat.last_name)) {
+    try {
+      var params = { numberOfRecords: 1 };
+      if (flat.first_name) params.firstName = flat.first_name;
+      if (flat.last_name)  params.lastName  = flat.last_name;
+      if (flat.dob)        params.dob       = flat.dob;
+      var resp = await fetch(PROXY + '/api/lookup', {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify(params)
+      });
+      if (resp.ok) {
+        var json = await resp.json();
+        if (json.success) {
+          var ps = json.data && json.data.PersonSearchResult;
+          if (ps && parseInt(ps.ErrorCode) === 0) {
+            var recs2 = ps.PersonSearchOutputRecords && ps.PersonSearchOutputRecords.TLOPersonSearchOutputRecord;
+            if (recs2) {
+              var arr2 = Array.isArray(recs2) ? recs2 : [recs2];
+              var match = arr2.find(function(r2) {
+                var bn2 = r2.Names && r2.Names.BasicName;
+                var n2  = Array.isArray(bn2) ? bn2[0] : bn2;
+                if (!n2) return false;
+                var nm = (n2.FirstName||'').toLowerCase() === (flat.first_name||'').toLowerCase() &&
+                         (n2.LastName||'').toLowerCase()  === (flat.last_name||'').toLowerCase();
+                if (!nm) return false;
+                if (flat.dob) {
+                  var bd2 = r2.DatesOfBirth && r2.DatesOfBirth.BasicDateOfBirthRecord;
+                  var d2  = Array.isArray(bd2) ? bd2[0] : bd2;
+                  return d2 && d2.DOB === flat.dob;
+                }
+                return true;
+              }) || arr2[0];
+              if (match) detailRaw = match;
+            }
+          }
+        }
+      }
+    } catch(e) {}
   }
-  html+=kv('Email','Not available from PersonSearch API')+'</div></div>';
-  if(raw){ var assoc=getArr_da(raw.Associates&&(raw.Associates.PersonAssociate||raw.Associates.BasicPersonAssociate)); if(assoc.length){ html+=sec('Associates / Relatives')+'<div style="display:flex;flex-wrap:wrap;gap:6px">'; assoc.slice(0,10).forEach(function(a){ var n=a.Names&&(Array.isArray(a.Names.BasicName)?a.Names.BasicName[0]:a.Names.BasicName); var nm=n?[(n.FirstName||''),(n.LastName||'')].filter(Boolean).join(' '):'Unknown'; var rel=a.RelationshipType||a.AssociationType||''; html+='<span style="background:rgba(59,130,246,.1);border:1px solid rgba(59,130,246,.25);border-radius:4px;padding:3px 8px;font-size:12px">'+esc(nm)+(rel?' <em style="opacity:.6">'+esc(rel)+'</em>':'')+'</span>'; }); html+='</div>'; } }
-  html+='<div style="margin-top:16px;padding-top:12px;border-top:1px solid var(--border);font-size:11px;color:var(--muted)">?? PersonSearch returns basic matching data. For comprehensive records, run a targeted search with SSN or DOB.</div></div>';
-  document.getElementById('tw').innerHTML=html;
+  renderDetailPanel(idx, flat, detailRaw);
+}
+
+function renderDetailPanel(idx, flat, raw) {
+  function ga(v){ if(!v) return []; return Array.isArray(v)?v:[v]; }
+  function x(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+  function fD(d){ if(!d||d.length<8) return d||'—'; return d.substring(4,6)+'/'+d.substring(6,8)+'/'+d.substring(0,4); }
+  function fP(p){ if(!p) return '—'; var s=String(p).replace(/\D/g,''); return s.length===10?'('+s.substring(0,3)+') '+s.substring(3,6)+'-'+s.substring(6):s; }
+  function kv(k,v,hi){ return '<div class="det-kv"><span class="det-k">'+k+'</span><span class="det-v"'+(hi?' style="color:var(--accent);font-weight:600"':'')+'>'+x(v||'—')+'</span></div>'; }
+  function sec(t){ return '<div class="det-sec">'+t+'</div>'; }
+
+  var fullName = [flat.first_name,flat.middle_name,flat.last_name].filter(Boolean).join(' ');
+  var html = '<div class="det-panel">';
+  html += '<div class="det-header"><div>';
+  html += '<div class="det-name">'+x(fullName||'Unknown')+'</div>';
+  html += '<div class="det-sub">Record '+(idx+1)+' of '+results.length+' &mdash; <span style="color:var(--green)">'+x(flat._source||'Sample Data')+'</span></div>';
+  html += '</div><button onclick="showTable(null)" class="det-back">&larr; Back to Results</button></div>';
+
+  if (raw) {
+    var allNames  = ga(raw.Names  && raw.Names.BasicName);
+    var allAddrs  = ga(raw.Addresses && raw.Addresses.BasicAddressRecord);
+    var allPhones = ga(raw.Phones && raw.Phones.BasicPhoneListing);
+    var allDOBs   = ga(raw.DatesOfBirth && raw.DatesOfBirth.BasicDateOfBirthRecord);
+    var allSSNs   = ga(raw.SSNRecords && raw.SSNRecords.BasicSSNRecord);
+    var allEmails = ga(raw.Emails && (raw.Emails.BasicEmailRecord || raw.Emails.EmailRecord));
+    var allAssoc  = ga(raw.Associates && (raw.Associates.PersonAssociate || raw.Associates.BasicPersonAssociate));
+    var allVehs   = ga(raw.Vehicles  && (raw.Vehicles.TLOVehicle || raw.Vehicles.BasicVehicleRecord));
+
+    // Identity
+    html += sec('Identity');
+    html += '<div class="det-grid">';
+    if (allNames.length) { var n0=allNames[0]; html += kv('Full Name',[n0.FirstName,n0.MiddleName,n0.LastName].filter(Boolean).join(' '),true); }
+    if (allDOBs.length)  { html += kv('Date of Birth',fD(allDOBs[0].DOB)); if(allDOBs[0].Age) html+=kv('Age',allDOBs[0].Age); }
+    if (allSSNs.length)  { html += kv('SSN', allSSNs[0].SSN ? '***-**-'+String(allSSNs[0].SSN).slice(-4) : '—'); }
+    if (raw.Gender)      { html += kv('Gender', raw.Gender); }
+    html += '</div>';
+
+    // AKAs
+    if (allNames.length > 1) {
+      html += sec('Also Known As / Previous Names');
+      html += '<div class="det-grid">';
+      allNames.slice(1).forEach(function(n){ html+=kv('',[n.FirstName,n.MiddleName,n.LastName].filter(Boolean).join(' ')); });
+      html += '</div>';
+    }
+
+    // All addresses (no limit)
+    if (allAddrs.length) {
+      html += sec('Addresses (' + allAddrs.length + ')');
+      html += '<div class="det-addr-list">';
+      allAddrs.forEach(function(a,i){
+        var adr=a&&a.Address; if(!adr) return;
+        var line=[adr.Line1,adr.City,adr.State,adr.Zip].filter(Boolean).join(', ');
+        var dates=[a.FirstReported?'First seen: '+a.FirstReported:'',a.LastReported?'Last seen: '+a.LastReported:''].filter(Boolean).join(' · ');
+        html+='<div class="det-addr'+(i===0?' det-addr-primary':'')+'"><div class="det-addr-line">'+x(line)+'</div>'+(dates?'<div class="det-addr-dates">'+x(dates)+'</div>':'')+'</div>';
+      });
+      html += '</div>';
+    }
+
+    // All phones (no limit)
+    if (allPhones.length) {
+      html += sec('Phone Numbers (' + allPhones.length + ')');
+      html += '<div class="det-grid">';
+      allPhones.forEach(function(p,i){
+        var label=(i===0?'Primary':'Alt '+i)+(p.PhoneType?' · '+p.PhoneType:'');
+        html+=kv(label,fP(p.PhoneNumber));
+      });
+      html += '</div>';
+    }
+
+    // Emails
+    if (allEmails.length) {
+      html += sec('Email Addresses (' + allEmails.length + ')');
+      html += '<div class="det-grid">';
+      allEmails.forEach(function(e,i){ html+=kv(i===0?'Primary':'Alt '+i, e.EmailAddress||e.Email||''); });
+      html += '</div>';
+    }
+
+    // Vehicles
+    if (allVehs.length) {
+      html += sec('Vehicles (' + allVehs.length + ')');
+      html += '<div class="det-grid">';
+      allVehs.forEach(function(v){
+        var desc=[v.Year||v.ModelYear,v.Make,v.Model,v.Color].filter(Boolean).join(' ');
+        if(desc) html+=kv('Vehicle',desc);
+        if(v.VIN) html+=kv('VIN',v.VIN);
+        if(v.LicensePlate||v.Plate) html+=kv('Plate',(v.LicensePlate||v.Plate)+(v.PlateState||v.State?' ('+( v.PlateState||v.State)+')':''));
+      });
+      html += '</div>';
+    }
+
+    // All associates (no limit)
+    if (allAssoc.length) {
+      html += sec('Associates & Relatives (' + allAssoc.length + ')');
+      html += '<div class="det-assoc-grid">';
+      allAssoc.forEach(function(a){
+        var n=a.Names&&(Array.isArray(a.Names.BasicName)?a.Names.BasicName[0]:a.Names.BasicName);
+        var nm=n?[n.FirstName||'',n.LastName||''].filter(Boolean).join(' '):'Unknown';
+        var rel=a.RelationshipType||a.AssociationType||'';
+        html+='<div class="det-assoc-chip">'+x(nm)+(rel?'<em class="det-assoc-rel"> '+x(rel)+'</em>':'')+'</div>';
+      });
+      html += '</div>';
+    }
+
+    // Raw JSON toggle
+    html += '<div class="det-raw-toggle" id="drt-'+idx+'">&#9654; Raw API Response (click to expand)</div>';
+    html += '<pre class="det-raw" id="drp-'+idx+'" style="display:none">'+x(JSON.stringify(raw,null,2))+'</pre>';
+
+  } else {
+    // Sample data — all flat fields
+    html += sec('All Available Fields');
+    html += '<div class="det-grid">';
+    Object.keys(flat).filter(function(k){ return k!=='_source'; }).forEach(function(k){ html+=kv(k,flat[k]); });
+    html += '</div>';
+    html += '<div class="det-note">&#9888; Sample data only. Connect to the TU API proxy for live records with comprehensive coverage.</div>';
+  }
+
+  html += '</div>';
+  document.getElementById('tw').innerHTML = html;
+
+  // Wire raw JSON toggle
+  var toggle=document.getElementById('drt-'+idx), pre=document.getElementById('drp-'+idx);
+  if(toggle&&pre){
+    toggle.addEventListener('click',function(){
+      var open=pre.style.display!=='none';
+      pre.style.display=open?'none':'block';
+      toggle.innerHTML=(open?'&#9654;':'&#9660;')+' Raw API Response (click to '+(open?'expand':'collapse')+')';
+    });
+  }
 }
 function doExport() {
   if (!results || !results.length) return;

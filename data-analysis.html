@@ -19,12 +19,12 @@ body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,
 .hlink{color:var(--muted);font-size:16px;text-decoration:none}.hlink:hover{color:var(--accent)}
 .layout{flex:1;display:grid;grid-template-columns:260px 1fr 300px;overflow:hidden;min-height:0}
 /* LEFT */
-.fl{background:var(--card);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden}
+.fl{background:var(--card);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden;min-height:0}
 .fl-search-wrap{padding:8px 10px;border-bottom:1px solid var(--border);flex-shrink:0}
 .fl-search{width:100%;background:#0d1525;border:2px solid #6a90c0;border-radius:5px;padding:6px 9px;color:var(--text);font-size:16px;outline:none}
 .fl-search:focus{border-color:var(--blue)}.fl-search::placeholder{color:#3a4a6a}
 .fl-body{flex:1;overflow-y:auto}
-.fl-body::-webkit-scrollbar{width:6px}.fl-body::-webkit-scrollbar-track{background:#0a0e1a}.fl-body::-webkit-scrollbar-thumb{background:#3a5272;border-radius:3px}.fl-body::-webkit-scrollbar-thumb:hover{background:#4a6a9a}
+.fl-body::-webkit-scrollbar{width:7px}.fl-body::-webkit-scrollbar-track{background:#0d1525}.fl-body::-webkit-scrollbar-thumb{background:#4a7ab5;border-radius:4px;border:1px solid #0d1525}.fl-body::-webkit-scrollbar-thumb:hover{background:#5a8aca}
 .fl-ghdr{padding:7px 10px 3px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:var(--muted);background:#0d1525;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:1;display:flex;justify-content:space-between;cursor:pointer}
 .fl-ghdr:hover{color:var(--accent)}
 .fl-item{padding:6px 10px 6px 14px;cursor:pointer;font-size:16px;color:var(--text);border-left:2px solid transparent;display:flex;align-items:center;justify-content:space-between;gap:6px}
@@ -107,6 +107,9 @@ tr:hover td{background:var(--hover);cursor:pointer}
 .qbtn-run{background:linear-gradient(135deg,#1d4ed8,#3b82f6);border:none;color:#fff;border-radius:6px;padding:6px 18px;font-size:13px;font-weight:600;cursor:pointer;}
 .qbtn-run:hover{background:linear-gradient(135deg,#1e40af,#2563eb);}
 .qbtn-run:disabled{opacity:.35;cursor:not-allowed;}
+.qbtn-or{background:rgba(245,158,11,.15);border:1px solid rgba(245,158,11,.5);color:#f59e0b;border-radius:6px;padding:6px 12px;font-size:13px;font-weight:700;cursor:pointer;}
+.qbtn-or:hover{background:rgba(245,158,11,.28);border-color:#f59e0b;}
+.qbtn-or:disabled{opacity:.35;cursor:not-allowed;}
 .qbtn-clear{background:transparent;border:1px solid rgba(239,68,68,.4);color:#f87171;border-radius:6px;padding:6px 12px;font-size:13px;cursor:pointer;}
 .qbtn-clear:hover{background:rgba(239,68,68,.1);border-color:#ef4444;}
 .qcond-group{display:inline-flex;align-items:center;gap:4px;margin-right:6px;margin-bottom:4px}
@@ -247,6 +250,7 @@ tr:hover td{background:var(--hover);cursor:pointer}
       <div class="qinput-row">
         <input class="qinput" id="qi" placeholder="Select a field to begin..." disabled autocomplete="off">
         <button class="qbtn-add" id="qb-add" onclick="addCondition()" disabled>+ Add</button>
+        <button class="qbtn-or" id="qb-or" onclick="addCondition()" disabled title="Add another value for the same field (OR logic)">OR +</button>
         <button class="qbtn-run" id="qb-run" onclick="runMultiQuery()" disabled>Search</button>
         <button class="qbtn-clear" onclick="clearQ()">Clear</button>
       </div>
@@ -481,7 +485,10 @@ function selF(g, f) {
   var qi=document.getElementById('qi');
   qi.disabled=false; qi.value='';
   qi.placeholder='Enter '+(fld.ev?fld.ev.join(', '):fld.d)+' value...';
-  var qbEl=document.getElementById('qb'); if(qbEl)qbEl.disabled=false; var qaEl=document.getElementById('qb-add'); if(qaEl)qaEl.disabled=false; var qrEl=document.getElementById('qb-run'); if(qrEl)qrEl.disabled=false;
+  var qbEl=document.getElementById('qb'); if(qbEl)qbEl.disabled=false;
+  var qaEl=document.getElementById('qb-add'); if(qaEl)qaEl.disabled=false;
+  var qoEl=document.getElementById('qb-or'); if(qoEl)qoEl.disabled=false;
+  var qrEl=document.getElementById('qb-run'); if(qrEl)qrEl.disabled=false;
   var isNum=(fld.d==='Integer');
   document.getElementById('oge').style.display=isNum?'':'none';
   document.getElementById('ole').style.display=isNum?'':'none';

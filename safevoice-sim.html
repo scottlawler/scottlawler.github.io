@@ -176,6 +176,18 @@ h1{color:#0A3247;font-size:1rem;font-weight:700;margin-bottom:4px;text-align:cen
       <div class="chat-footer">In danger right now? Call 911 &nbsp;&#183;&nbsp; Crisis? Call or text 988</div>
     </div>
 
+
+    <!-- LIVE MODE: Actual VIGILITI site via local proxy -->
+    <div id="sv-proxy" style="display:none;height:100%;position:relative">
+      <iframe id="vigiliti-frame"
+        src="https://localhost:55303/?openclaw_portal=3d87f9037832d6f6f7f078890fc568d4f27161d7fb3774e748620e15b2b2cf2d"
+        style="width:100%;height:100%;border:none;display:block"
+        allow="camera;microphone;geolocation"
+        title="SafeVoice Nevada Live">
+      </iframe>
+      <button onclick="showStaticMode()" style="position:absolute;top:4px;left:4px;background:rgba(10,50,71,.85);color:#fff;border:none;border-radius:4px;padding:3px 8px;font-size:10px;cursor:pointer;z-index:100">&#8592; Mockup</button>
+    </div>
+
     <!-- 911 FAB (native Flutter element - always visible) -->
     <button class="fab">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.63 3.42 2 2 0 0 1 3.6 1h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.6a16 16 0 0 0 5.49 5.49l.95-.96a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
@@ -186,6 +198,7 @@ h1{color:#0A3247;font-size:1rem;font-weight:700;margin-bottom:4px;text-align:cen
 
 <div class="note">&#9432; This simulator shows the target SafeVoice Nevada app design. The actual app wraps this interface as a WebView with a native Android/iOS shell.</div>
 <div class="btn-row">
+  <button class="btn-sm" onclick="showLiveMode()" style="background:#0A3247;color:#fff;border-color:#0A3247;font-weight:700">&#9654; Live Site</button>
   <button class="btn-sm" onclick="goHome()">&#8962; Home</button>
   <button class="btn-sm" onclick="showCats()">&#9776; Categories</button>
   <button class="btn-sm" onclick="showChat()">&#128172; Chat</button>
@@ -222,6 +235,15 @@ function selectCat(el){
     radio.classList.add('filled');
     selectedCats.add(el);
   }
+}
+
+function showLiveMode(){
+  ['sv-home','sv-cats','sv-chat'].forEach(id => document.getElementById(id).style.display='none');
+  document.getElementById('sv-proxy').style.display='block';
+}
+function showStaticMode(){
+  document.getElementById('sv-proxy').style.display='none';
+  goHome();
 }
 </script>
 </body>

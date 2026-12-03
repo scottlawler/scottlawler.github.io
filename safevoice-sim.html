@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SafeVoice Nevada &mdash; App Simulator</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#1a1a2e;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:system-ui,-apple-system,sans-serif;padding:20px}
+h1{color:#e6edf3;font-size:1rem;font-weight:600;margin-bottom:4px;text-align:center}
+.sub{color:#8b949e;font-size:12px;margin-bottom:28px;text-align:center}
+/* Phone chrome */
+.phone{position:relative;width:375px;height:720px;background:#0d0d0d;border-radius:48px;border:8px solid #2a2a3e;box-shadow:0 30px 80px rgba(0,0,0,.7),inset 0 0 0 1px #3a3a5e;overflow:hidden;display:flex;flex-direction:column}
+.phone::before{content:'';position:absolute;top:12px;left:50%;transform:translateX(-50%);width:80px;height:6px;background:#2a2a3e;border-radius:3px;z-index:10}
+/* Native AppBar */
+.appbar{flex-shrink:0;background:#1B3A6B;height:56px;display:flex;align-items:center;padding:0 8px 0 16px;gap:8px;padding-top:20px}
+.appbar-title{color:#fff;font-size:15px;font-weight:600;letter-spacing:.3px;display:flex;align-items:center;gap:6px;flex:1}
+.appbar-title svg{opacity:.7}
+.reload-btn{color:#fff;opacity:.8;background:none;border:none;cursor:pointer;padding:6px;border-radius:4px;display:flex;align-items:center;justify-content:center}
+.reload-btn:hover{background:rgba(255,255,255,.12)}
+/* Loading bar */
+.progress{height:3px;background:#4A90D9;width:0%;transition:width .3s ease;flex-shrink:0}
+/* WebView area */
+.webview{flex:1;position:relative;background:#fff;overflow:hidden}
+.webview iframe{width:100%;height:100%;border:none;display:block}
+.webview-loading{position:absolute;inset:0;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;z-index:5}
+.webview-loading.hidden{display:none}
+.spinner{width:36px;height:36px;border:3px solid #e5e7eb;border-top-color:#1B3A6B;border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.webview-loading p{color:#6b7280;font-size:13px}
+/* 911 FAB */
+.fab{position:absolute;right:16px;bottom:24px;background:#C8102E;color:#fff;border:none;border-radius:28px;padding:14px 20px;font-size:14px;font-weight:800;letter-spacing:1.5px;cursor:pointer;display:flex;align-items:center;gap:8px;box-shadow:0 4px 20px rgba(200,16,46,.5);z-index:20;text-decoration:none}
+.fab:hover{background:#a30d26;transform:translateY(-1px);transition:all .15s}
+.fab svg{width:18px;height:18px}
+/* Footer */
+.footer{margin-top:16px;text-align:center;color:#8b949e;font-size:11px;line-height:1.6}
+.footer a{color:#58a6ff;text-decoration:none}
+.note{margin-top:8px;background:#161b22;border:1px solid #d29922;border-radius:8px;padding:12px 16px;font-size:12px;color:#d29922;text-align:center;max-width:420px}
+.btn-row{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap;justify-content:center}
+.btn{padding:8px 16px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.btn-green{background:#238636;color:#fff;border:none}
+.btn-ghost{background:none;border:1px solid #30363d;color:#8b949e}
+.btn-ghost:hover{color:#e6edf3;border-color:#8b949e}
+</style>
+</head>
+<body>
+<h1>SafeVoice Nevada &mdash; App Simulator</h1>
+<p class="sub">Native shell preview &middot; WebView + Section 508 compliant</p>
+
+<div class="phone">
+  <!-- Native AppBar (Flutter widget) -->
+  <div class="appbar">
+    <div class="appbar-title">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      SafeVoice Nevada
+    </div>
+    <button class="reload-btn" onclick="reloadFrame()" title="Reload">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+    </button>
+  </div>
+  <!-- Loading progress bar -->
+  <div class="progress" id="prog"></div>
+
+  <!-- WebView (iframe of the VIGILITI SafeVoice Nevada site) -->
+  <div class="webview">
+    <div class="webview-loading" id="loader">
+      <div class="spinner"></div>
+      <p>Loading SafeVoice Nevada&hellip;</p>
+    </div>
+    <iframe
+      id="sv-frame"
+      src="https://d3prfgmliqo3jq.cloudfront.net/"
+      onload="frameLoaded()"
+      onerror="frameError()"
+      sandbox="allow-scripts allow-forms allow-same-origin allow-popups allow-downloads"
+      allow="camera; microphone; geolocation"
+      title="SafeVoice Nevada Tip Reporting Interface">
+    </iframe>
+  </div>
+
+  <!-- Native 911 emergency FAB (always visible, calls real 911) -->
+  <a href="tel:911" class="fab">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.63 3.42 2 2 0 0 1 3.6 1h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.6a16 16 0 0 0 5.49 5.49l.95-.96a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+    9-1-1
+  </a>
+</div>
+
+<div class="note">
+  &#9432; The site may prompt for credentials. Enter: <strong>admin</strong> / <strong style="font-family:monospace">Dog8Cat12!@</strong><br>
+  This is the staging environment — the production app will not require a password.
+</div>
+
+<div class="btn-row">
+  <a href="safevoice-nevada.html" class="btn btn-ghost">&#8592; Back to Preview</a>
+  <a href="https://scottlawler.github.io/" class="btn btn-ghost">&#8962; Home</a>
+</div>
+
+<div class="footer">
+  Simulates the Flutter native shell (AppBar, 911 FAB, offline detection)<br>
+  WebView content powered by VIGILITI &middot; <a href="https://vigiliti.com" target="_blank" rel="noopener">vigiliti.com</a>
+</div>
+
+<script>
+var prog = document.getElementById('prog');
+var loader = document.getElementById('loader');
+var pct = 0;
+var timer = setInterval(function(){
+  pct = Math.min(pct + (pct < 60 ? 8 : pct < 85 ? 3 : 1), 95);
+  prog.style.width = pct + '%';
+}, 300);
+
+function frameLoaded(){
+  clearInterval(timer);
+  prog.style.width='100%';
+  setTimeout(function(){ prog.style.opacity='0'; loader.classList.add('hidden'); }, 300);
+}
+function frameError(){
+  clearInterval(timer);
+  prog.style.background='#C8102E';
+  prog.style.width='100%';
+  loader.innerHTML='<p style="color:#C8102E">Unable to load &mdash; check your connection</p>';
+}
+function reloadFrame(){
+  loader.classList.remove('hidden');
+  loader.style.display='flex';
+  pct=0; prog.style.width='0'; prog.style.opacity='1';
+  timer = setInterval(function(){
+    pct = Math.min(pct + (pct < 60 ? 8 : pct < 85 ? 3 : 1), 95);
+    prog.style.width = pct + '%';
+  }, 300);
+  document.getElementById('sv-frame').src = 'https://d3prfgmliqo3jq.cloudfront.net/';
+}
+</script>
+</body>
+</html>

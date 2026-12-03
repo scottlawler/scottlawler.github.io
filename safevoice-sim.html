@@ -228,10 +228,14 @@ function selectCat(el){
 }
 
 function showLiveMode(){
-  // Open the actual VIGILITI SafeVoice Nevada site
-  // Chrome's Basic Auth credential cache means you only need to sign in once per session
-  // All 10 screens + full backend functionality available
-  window.open('https://d3prfgmliqo3jq.cloudfront.net/', '_blank');
+  // Open VIGILITI via Railway HTTPS proxy - shows inside our styled phone frame
+  // Proxy adds Basic Auth automatically; all 10 screens + full backend functionality
+  var popup = window.open(
+    'https://safevoice-proxy-production.up.railway.app/app',
+    'SafeVoiceNevada',
+    'width=430,height=900,toolbar=no,menubar=no,scrollbars=no,location=no,status=no,resizable=yes,top=50,left=50'
+  );
+  if (!popup) window.open('https://safevoice-proxy-production.up.railway.app/app', '_blank');
 }
 function showStaticMode(){ goHome(); }
 </script>

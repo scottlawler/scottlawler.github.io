@@ -238,8 +238,17 @@ function selectCat(el){
 }
 
 function showLiveMode(){
-  ['sv-home','sv-cats','sv-chat'].forEach(id => document.getElementById(id).style.display='none');
-  document.getElementById('sv-proxy').style.display='block';
+  // Open VIGILITI site in a phone-sized popup
+  // Chrome uses cached Basic Auth credentials from the existing authenticated session
+  var popup = window.open(
+    'https://d3prfgmliqo3jq.cloudfront.net/',
+    'SafeVoiceNevada',
+    'width=390,height=844,toolbar=no,menubar=no,scrollbars=no,location=no,status=no,resizable=yes'
+  );
+  if (!popup) {
+    // Fallback: open in new tab if popup was blocked
+    window.open('https://d3prfgmliqo3jq.cloudfront.net/', '_blank');
+  }
 }
 function showStaticMode(){
   document.getElementById('sv-proxy').style.display='none';

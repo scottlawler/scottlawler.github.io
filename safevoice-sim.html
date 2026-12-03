@@ -1,219 +1,228 @@
 <!DOCTYPE html>
-<!-- v2026-12-03T13:56:41.989Z -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>SafeVoice Nevada &mdash; App Simulator</title>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400;1,700&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:#F5F7FA;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:system-ui,-apple-system,sans-serif;padding:20px}
-h1{color:#0A3247;font-size:1rem;font-weight:600;margin-bottom:4px;text-align:center}
+body{background:#F5F7FA;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:'Source Sans 3',system-ui,sans-serif;padding:20px}
+h1{color:#0A3247;font-size:1rem;font-weight:700;margin-bottom:4px;text-align:center;letter-spacing:.3px}
 .sub{color:#276686;font-size:12px;margin-bottom:28px;text-align:center}
 /* Phone chrome */
-.phone{position:relative;width:375px;height:720px;background:#0d0d0d;border-radius:48px;border:8px solid #2a2a3e;box-shadow:0 30px 80px rgba(0,0,0,.7),inset 0 0 0 1px #3a3a5e;overflow:hidden;display:flex;flex-direction:column}
-.phone::before{content:'';position:absolute;top:12px;left:50%;transform:translateX(-50%);width:80px;height:6px;background:#2a2a3e;border-radius:3px;z-index:10}
-/* Native AppBar */
-.appbar{flex-shrink:0;background:#0A3247;height:56px;display:flex;align-items:center;padding:0 8px 0 16px;gap:8px;padding-top:20px}
-.appbar-title{color:#fff;font-size:15px;font-weight:600;letter-spacing:.3px;display:flex;align-items:center;gap:6px;flex:1}
-.appbar-title svg{opacity:.7}
-.reload-btn{color:#fff;opacity:.8;background:none;border:none;cursor:pointer;padding:6px;border-radius:4px;display:flex;align-items:center;justify-content:center}
-.reload-btn:hover{background:rgba(255,255,255,.12)}
-/* Loading bar */
-.progress{height:3px;background:#276686;width:0%;transition:width .3s ease;flex-shrink:0}
-/* WebView area */
-.webview{flex:1;position:relative;background:#fff;overflow:hidden}
-.webview iframe{width:100%;height:100%;border:none;display:block}
-.webview-loading{position:absolute;inset:0;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;z-index:5}
-.webview-loading.hidden{display:none}
-.spinner{width:36px;height:36px;border:3px solid #e5e7eb;border-top-color:#0A3247;border-radius:50%;animation:spin .8s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
-.webview-loading p{color:#6b7280;font-size:13px}
-/* 911 FAB */
-.fab{position:absolute;right:16px;bottom:24px;background:#C8102E;color:#fff;border:none;border-radius:28px;padding:14px 20px;font-size:14px;font-weight:800;letter-spacing:1.5px;cursor:pointer;display:flex;align-items:center;gap:8px;box-shadow:0 4px 20px rgba(200,16,46,.5);z-index:20;text-decoration:none}
-.fab:hover{background:#a30d26;transform:translateY(-1px);transition:all .15s}
-.fab svg{width:18px;height:18px}
+.phone{position:relative;width:375px;height:720px;background:#0d0d0d;border-radius:48px;border:8px solid #111;box-shadow:0 30px 80px rgba(0,0,0,.5),inset 0 0 0 1px #222;overflow:hidden;display:flex;flex-direction:column}
+.phone::before{content:'';position:absolute;top:12px;left:50%;transform:translateX(-50%);width:70px;height:5px;background:#1a1a1a;border-radius:3px;z-index:10}
+/* Native header - WHITE with logo */
+.appbar{flex-shrink:0;background:#fff;padding:28px 16px 10px;display:flex;align-items:center;justify-content:space-between;border-bottom:3px solid #5BB318}
+.appbar-home{color:#2D8DCF;cursor:pointer;padding:4px}
+.appbar-menu{color:#2D8DCF;cursor:pointer;padding:4px}
+/* SafeVoice logo */
+.logo{display:flex;flex-direction:column;align-items:center;gap:0;line-height:1}
+.logo-top{display:flex;align-items:center;gap:4px}
+.logo-sv{font-size:1.3rem;font-weight:700;font-style:italic;color:#2D8DCF;letter-spacing:-0.5px}
+.logo-bubble{width:28px;height:24px;background:#2D8DCF;border-radius:12px 12px 12px 2px;display:flex;align-items:center;justify-content:center;gap:2px;margin-left:2px;margin-bottom:2px}
+.logo-dot{width:4px;height:4px;background:#fff;border-radius:50%}
+.logo-nv{font-size:.75rem;font-weight:800;color:#5BB318;letter-spacing:2px;text-transform:uppercase;margin-top:1px}
+/* Screen area */
+.screen{flex:1;overflow:hidden;position:relative;background:#173A5C}
+/* Home screen */
+.sv-home{height:100%;overflow-y:auto;background:#173A5C;color:#fff;display:flex;flex-direction:column;align-items:center;padding:28px 20px}
+.btn-blue{width:100%;background:#2D8DCF;color:#fff;border:none;border-radius:8px;padding:14px;font-size:1rem;font-weight:700;cursor:pointer;margin-bottom:12px;font-family:inherit}
+.btn-green{width:100%;background:#5BB318;color:#fff;border:none;border-radius:8px;padding:14px;font-size:1rem;font-weight:700;cursor:pointer;margin-bottom:12px;font-family:inherit}
+.btn-blue-dropdown{width:100%;background:#2D8DCF;color:#fff;border:none;border-radius:8px;padding:14px;font-size:1rem;font-weight:700;cursor:pointer;margin-bottom:24px;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:8px}
+.safety-text{text-align:center;font-size:13px;color:rgba(255,255,255,.85);line-height:1.6;margin-bottom:16px}
+.btn-911{width:100%;background:#C8102E;color:#fff;border:none;border-radius:8px;padding:12px;font-size:1rem;font-weight:700;cursor:pointer;margin-bottom:16px;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:8px}
+.mental-text{text-align:center;font-size:13px;color:rgba(255,255,255,.8);line-height:1.6;margin-bottom:20px}
+.warning-title{color:#F9B52A;font-weight:800;font-size:.95rem;text-align:center;margin-bottom:6px}
+.warning-text{color:rgba(255,255,255,.85);font-size:12px;text-align:center;line-height:1.5;margin-bottom:6px}
+.nde-note{color:#F9B52A;font-size:11px;text-align:center;font-style:italic}
+/* Category screen */
+.sv-cats{display:none;height:100%;overflow-y:auto;background:#173A5C;color:#fff;padding:16px 0}
+.cats-title{color:#F9B52A;font-weight:800;font-size:1rem;padding:0 16px 4px}
+.cats-sub{color:rgba(255,255,255,.7);font-size:13px;padding:0 16px 12px}
+.cat-item{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid rgba(255,255,255,.08);cursor:pointer;font-size:14px;color:#fff;transition:background .15s}
+.cat-item:hover{background:rgba(255,255,255,.05)}
+.cat-item.selected{background:#1565C0}
+.radio{width:20px;height:20px;border:2px solid rgba(255,255,255,.5);border-radius:50%;flex-shrink:0}
+.radio.filled{background:#F9B52A;border-color:#F9B52A;display:flex;align-items:center;justify-content:center}
+.radio.filled::after{content:'';width:8px;height:8px;background:#fff;border-radius:50%}
+.cats-footer{padding:12px 16px 6px;font-size:11px;color:rgba(255,255,255,.5);font-style:italic}
+.cats-nde{color:#F9B52A;font-size:11px;font-style:italic}
+.btn-continue{margin:12px 16px;background:#2D8DCF;color:#fff;border:none;border-radius:8px;padding:14px;font-size:1rem;font-weight:700;cursor:pointer;width:calc(100% - 32px);font-family:inherit}
+/* Chat screen */
+.sv-chat{display:none;height:100%;background:#fff;flex-direction:column}
+.chat-messages{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:10px;background:#fff}
+.msg-system{background:#E8E8E8;border-radius:12px 12px 12px 2px;padding:10px 14px;font-size:13px;color:#333;max-width:85%;line-height:1.5}
+.msg-user{background:#1565C0;border-radius:12px 12px 2px 12px;padding:10px 14px;font-size:13px;color:#fff;max-width:85%;align-self:flex-end;line-height:1.5}
+.typing{background:#E8E8E8;border-radius:12px 12px 12px 2px;padding:10px 14px;display:flex;gap:4px;align-items:center;width:60px}
+.typing span{width:7px;height:7px;background:#999;border-radius:50%;animation:bounce .9s infinite}
+.typing span:nth-child(2){animation-delay:.2s}
+.typing span:nth-child(3){animation-delay:.4s}
+@keyframes bounce{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-6px)}}
+.chat-input{background:#f5f5f5;padding:10px 12px;display:flex;align-items:center;gap:10px;border-top:1px solid #ddd}
+.chat-input-field{flex:1;background:#fff;border:1px solid #ddd;border-radius:20px;padding:8px 14px;font-size:13px;color:#333;outline:none;font-family:inherit}
+.chat-toolbar{color:#2D8DCF;cursor:pointer;font-size:18px;line-height:1}
+.chat-send{color:#2D8DCF;cursor:pointer;line-height:1}
+.chat-footer{background:#173A5C;padding:8px;text-align:center;font-size:11px;color:rgba(255,255,255,.85);font-weight:600;flex-shrink:0}
+/* FAB */
+.fab{position:absolute;right:14px;bottom:72px;background:#C8102E;color:#fff;border:none;border-radius:28px;padding:12px 18px;font-size:14px;font-weight:800;letter-spacing:1px;cursor:pointer;display:flex;align-items:center;gap:7px;box-shadow:0 4px 16px rgba(200,16,46,.5);z-index:20;font-family:inherit}
 /* Footer */
 .footer{margin-top:16px;text-align:center;color:#969696;font-size:11px;line-height:1.6}
 .footer a{color:#276686;text-decoration:none}
 .note{margin-top:8px;background:#FFF8E1;border:1px solid #F9C63E;border-radius:8px;padding:12px 16px;font-size:12px;color:#7A5600;text-align:center;max-width:420px}
 .btn-row{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap;justify-content:center}
-.btn{padding:8px 16px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
-.btn-green{background:#238636;color:#fff;border:none}
-.btn-ghost{background:none;border:1px solid #CED3DF;color:#969696}
-.btn-ghost:hover{color:#0A3247;border-color:#276686}
+.btn-sm{padding:7px 14px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:5px;background:none;border:1px solid #CED3DF;color:#969696;font-family:inherit}
+.btn-sm:hover{color:#0A3247;border-color:#276686}
 </style>
 </head>
 <body>
 <h1>SafeVoice Nevada &mdash; App Simulator</h1>
-<p class="sub">Native shell preview &middot; WebView + Section 508 compliant</p>
+<p class="sub">Native shell preview &middot; Interactive mockup &middot; Section 508 compliant</p>
 
 <div class="phone">
-  <!-- Native AppBar (Flutter widget) -->
+  <!-- WHITE header with safevoice logo + green accent line -->
   <div class="appbar">
-    <div class="appbar-title">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-      SafeVoice Nevada
+    <button class="appbar-home" onclick="goHome()" title="Home">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="#2D8DCF"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+    </button>
+    <div class="logo">
+      <div class="logo-top">
+        <span class="logo-sv">safevoice</span>
+        <div class="logo-bubble"><div class="logo-dot"></div><div class="logo-dot"></div><div class="logo-dot"></div></div>
+      </div>
+      <div class="logo-nv">Nevada</div>
     </div>
-    <button class="reload-btn" onclick="reloadFrame()" title="Reload">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+    <button class="appbar-menu" onclick="" title="Menu">
+      <svg width="24" height="22" viewBox="0 0 24 22" fill="none" stroke="#2D8DCF" stroke-width="2.5"><line x1="1" y1="4" x2="23" y2="4"/><line x1="1" y1="11" x2="23" y2="11"/><line x1="1" y1="18" x2="23" y2="18"/></svg>
     </button>
   </div>
-  <!-- Loading progress bar -->
-  <div class="progress" id="prog"></div>
 
-  <!-- WebView (iframe of the VIGILITI SafeVoice Nevada site) -->
-    <div class="webview">
-      <div class="webview-loading hidden" id="loader">
-        <div class="spinner"></div>
-        <p>Loading SafeVoice Nevada&hellip;</p>
+  <!-- Screen area -->
+  <div class="screen">
+    <!-- HOME SCREEN -->
+    <div class="sv-home" id="sv-home">
+      <button class="btn-blue" onclick="showCats()">Report a Tip</button>
+      <button class="btn-green">Follow Up on a Tip</button>
+      <button class="btn-blue-dropdown">English <svg width="12" height="12" viewBox="0 0 12 12" fill="white"><path d="M2 4l4 4 4-4"/></svg></button>
+      <div class="safety-text">
+        SafeVoice is monitored 24/7 by trained staff.<br>
+        You don't have to give your name.<br>
+        If anyone is in immediate danger, call 911.
       </div>
-      <!-- Built-in SafeVoice Nevada Home Screen Mockup -->
-      <!-- Based on actual site exploration of d3prfgmliqo3jq.cloudfront.net -->
-      <div id="sv-home" style="height:100%;overflow-y:auto;font-family:system-ui,sans-serif;background:#fff">
-        <!-- Top bar: Language + Menu -->
-        <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid #eee">
-          <button onclick="showMenu()" style="background:none;border:none;cursor:pointer;padding:4px;line-height:1" title="Menu">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
-          </button>
-          <button onclick="showLang()" style="display:flex;align-items:center;gap:5px;background:none;border:1px solid #ddd;border-radius:20px;padding:5px 12px;cursor:pointer;font-size:13px;color:#333">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-            English
-          </button>
+      <button class="btn-911" href="tel:911">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.63 3.42 2 2 0 0 1 3.6 1h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.6a16 16 0 0 0 5.49 5.49l.95-.96a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+        Call 911
+      </button>
+      <div class="mental-text">Thinking about suicide or worried about a friend?<br>Call or text <strong>988</strong>.</div>
+      <div class="warning-title">WARNING</div>
+      <div class="warning-text">I understand that knowingly making a false report is a crime under Nevada law and may result in a fine, imprisonment, or both.</div>
+      <div class="nde-note">[NRS citation - confirm with NDE]</div>
+    </div>
+    <!-- CATEGORY SCREEN -->
+    <div class="sv-cats" id="sv-cats">
+      <div class="cats-title">I want to tell SafeVoice about</div>
+      <div class="cats-sub">Select up to 2</div>
+      <div class="cat-item" onclick="selectCat(this)">
+          <span>Bullying or cyberbullying</span>
+          <div class="radio"></div>
+        </div><div class="cat-item selected" onclick="selectCat(this)">
+          <span>Suicide or self-harm</span>
+          <div class="radio filled"></div>
+        </div><div class="cat-item" onclick="selectCat(this)">
+          <span>A friend who needs help</span>
+          <div class="radio"></div>
+        </div><div class="cat-item" onclick="selectCat(this)">
+          <span>Threat of violence</span>
+          <div class="radio"></div>
+        </div><div class="cat-item" onclick="selectCat(this)">
+          <span>Weapons</span>
+          <div class="radio"></div>
+        </div><div class="cat-item" onclick="selectCat(this)">
+          <span>Fighting or physical harm</span>
+          <div class="radio"></div>
+        </div><div class="cat-item" onclick="selectCat(this)">
+          <span>Drugs, alcohol, or vaping</span>
+          <div class="radio"></div>
+        </div><div class="cat-item" onclick="selectCat(this)">
+          <span>Abuse or neglect</span>
+          <div class="radio"></div>
+        </div><div class="cat-item" onclick="selectCat(this)">
+          <span>Dating violence</span>
+          <div class="radio"></div>
+        </div><div class="cat-item" onclick="selectCat(this)">
+          <span>Something else</span>
+          <div class="radio"></div>
         </div>
-        <!-- Branding -->
-        <div style="text-align:center;padding:28px 20px 20px">
-          <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:4px">
-            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#0A3247" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-            <span style="font-size:1.3rem;font-weight:700;color:#0A3247">SafeVoice Nevada</span>
-          </div>
-          <div style="font-size:11px;color:#969696;letter-spacing:.5px">Nevada Department of Education</div>
-        </div>
-        <!-- Report a Tip Button -->
-        <div style="padding:0 20px 20px">
-          <button onclick="showReport()" style="width:100%;background:#0A3247;color:#fff;border:none;border-radius:8px;padding:16px;font-size:1.05rem;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-            Report a Tip
-          </button>
-        </div>
-        <!-- Cyber notice -->
-        <div style="margin:0 20px 16px;background:#EBF4F9;border-left:4px solid #276686;border-radius:4px;padding:12px 14px;font-size:13px;color:#0A3247">
-          <strong>Cyber Incident Reporting:</strong> For cyber incidents, visit the 
-          <a href="https://ag.nv.gov" target="_blank" style="color:#276686">Nevada Attorney General</a>.
-        </div>
-        <!-- Emergency notice -->
-        <div style="margin:0 20px 16px;background:#FFF3CD;border:1px solid #FBBF24;border-radius:8px;padding:12px 14px;text-align:center">
-          <div style="font-size:13px;color:#92400E;margin-bottom:8px">
-            If you or someone else is in <strong>immediate danger</strong>
-          </div>
-          <a href="tel:911" style="display:inline-flex;align-items:center;gap:6px;background:#C8102E;color:#fff;border-radius:6px;padding:8px 20px;font-weight:700;font-size:14px;text-decoration:none">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.63 3.42 2 2 0 0 1 3.6 1h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.6a16 16 0 0 0 5.49 5.49l.95-.96a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-            Call 911
-          </a>
-        </div>
-        <!-- Legal notice -->
-        <div style="margin:0 20px 20px;font-size:12px;color:#969696;line-height:1.5;border-top:1px solid #eee;padding-top:16px">
-          <strong>Before you submit:</strong> I understand that knowingly making a false report is a crime under Nevada law and may result in fines, imprisonment, or both.
-          <br><br>
-          <a href="https://doe.nv.gov" target="_blank" style="color:#276686;font-size:11px">Nevada Department of Education ↗</a>
-        </div>
+      <div class="cats-footer">Event types from the current SafeVoice form &nbsp;<span class="cats-nde">[confirm list with NDE]</span></div>
+      <button class="btn-continue" onclick="showChat()">Continue</button>
+    </div>
+    <!-- CHAT SCREEN -->
+    <div class="sv-chat" id="sv-chat">
+      <div class="chat-messages" id="chat-msgs">
+        <div class="msg-system">Thanks for reaching out. In your own words, what's going on?</div>
+        <div class="msg-user">some kids in my grade keep posting edited videos of a girl and telling her to leave school. she stopped coming to lunch</div>
+        <div class="msg-system">Thank you for speaking up for her. That takes courage. Do you know which app or account the videos are posted on?</div>
+        <div class="msg-user">A private account, I have screenshots</div>
+        <div class="msg-system">Screenshots really help. Tap the camera to add them. Do you think she might be thinking about hurting herself?</div>
+        <div class="typing"><span></span><span></span><span></span></div>
       </div>
-      <!-- Contact Screen -->
-      <div id="sv-contact" style="display:none;height:100%;overflow-y:auto;font-family:system-ui,sans-serif;background:#fff;padding:20px">
-        <div style="font-size:1rem;font-weight:700;color:#0A3247;margin-bottom:16px">Please provide your contact information</div>
-        <div style="border:1px solid #CED3DF;border-radius:8px;padding:16px;margin-bottom:12px;cursor:pointer;background:#EBF4F9" onclick="">
-          <div style="font-weight:600;color:#0A3247;margin-bottom:3px">Please contact me</div>
-          <div style="font-size:12px;color:#969696">Investigators may use this information to follow up with you.</div>
-        </div>
-        <div style="border:2px solid #0A3247;border-radius:8px;padding:16px;margin-bottom:20px;cursor:pointer" onclick="">
-          <div style="font-weight:600;color:#0A3247;margin-bottom:3px">&#10003; I wish to remain anonymous</div>
-          <div style="font-size:12px;color:#969696">Your report is filed without contact details.</div>
-        </div>
-        <button onclick="showHome()" style="width:100%;background:#0A3247;color:#fff;border:none;border-radius:8px;padding:14px;font-size:1rem;font-weight:700;cursor:pointer">
-          Get Started
-        </button>
-        <button onclick="showHome()" style="width:100%;background:none;border:none;color:#276686;padding:12px;cursor:pointer;font-size:14px;margin-top:4px">
-          ← Back
-        </button>
+      <div class="chat-input">
+        <span class="chat-toolbar">&#128247;</span>
+        <span class="chat-toolbar">&#127908;</span>
+        <input class="chat-input-field" placeholder="Type your response" />
+        <span class="chat-send"><svg width="22" height="22" viewBox="0 0 24 24" fill="#2D8DCF"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg></span>
       </div>
-      <!-- Menu drawer overlay -->
-      <div id="sv-menu" style="display:none;position:absolute;inset:0;background:rgba(0,0,0,.4);z-index:50" onclick="hideMenu()">
-        <div style="width:75%;height:100%;background:#fff;padding:24px 20px" onclick="event.stopPropagation()">
-          <div style="font-weight:700;color:#0A3247;font-size:1rem;margin-bottom:20px">Menu</div>
-          <div onclick="showHome();hideMenu()" style="padding:12px 0;border-bottom:1px solid #eee;cursor:pointer;color:#333;font-size:14px">Home</div>
-          <a href="https://doe.nv.gov/offices/osrle/school-safety/safe-voice" target="_blank" style="display:block;padding:12px 0;border-bottom:1px solid #eee;color:#276686;font-size:14px;text-decoration:none">SafeVoice Nevada ↗</a>
-          <a href="https://doe.nv.gov/offices/osrle/school-safety/bullying" target="_blank" style="display:block;padding:12px 0;color:#276686;font-size:14px;text-decoration:none">Bullying / Cyberbullying ↗</a>
-        </div>
-      </div>
-      <!-- Language picker -->
-      <div id="sv-lang" style="display:none;position:absolute;inset:0;background:rgba(0,0,0,.4);z-index:50;display:flex;align-items:flex-end" onclick="hideLang()">
-        <div style="display:none;width:100%;background:#fff;border-radius:16px 16px 0 0;padding:16px 20px;max-height:60%;overflow-y:auto" id="sv-lang-inner" onclick="event.stopPropagation()">
-          <div style="font-weight:700;color:#0A3247;margin-bottom:12px;font-size:14px">Select Language</div>
-          <div onclick="hideLang()" style="padding:10px 0;border-bottom:1px solid #eee;cursor:pointer;font-size:14px;color:#333">English</div><div onclick="hideLang()" style="padding:10px 0;border-bottom:1px solid #eee;cursor:pointer;font-size:14px;color:#333">Español</div><div onclick="hideLang()" style="padding:10px 0;border-bottom:1px solid #eee;cursor:pointer;font-size:14px;color:#333">Français</div><div onclick="hideLang()" style="padding:10px 0;border-bottom:1px solid #eee;cursor:pointer;font-size:14px;color:#333">Af-Soomaali</div><div onclick="hideLang()" style="padding:10px 0;border-bottom:1px solid #eee;cursor:pointer;font-size:14px;color:#333">नेपाली</div><div onclick="hideLang()" style="padding:10px 0;border-bottom:1px solid #eee;cursor:pointer;font-size:14px;color:#333">Kreyòl Ayisyen</div><div onclick="hideLang()" style="padding:10px 0;border-bottom:1px solid #eee;cursor:pointer;font-size:14px;color:#333">العربية</div><div onclick="hideLang()" style="padding:10px 0;border-bottom:1px solid #eee;cursor:pointer;font-size:14px;color:#333">Deutsch</div><div onclick="hideLang()" style="padding:10px 0;border-bottom:1px solid #eee;cursor:pointer;font-size:14px;color:#333">中文</div><div onclick="hideLang()" style="padding:10px 0;border-bottom:1px solid #eee;cursor:pointer;font-size:14px;color:#333">हिन्दी</div><div onclick="hideLang()" style="padding:10px 0;border-bottom:1px solid #eee;cursor:pointer;font-size:14px;color:#333">יידיש</div>
-        </div>
-      </div>
+      <div class="chat-footer">In danger right now? Call 911 &nbsp;&#183;&nbsp; Crisis? Call or text 988</div>
     </div>
 
-  <!-- Native 911ve 911 emergency FAB (always visible, calls real 911) -->
-  <a href="tel:911" class="fab">
-    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.63 3.42 2 2 0 0 1 3.6 1h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.6a16 16 0 0 0 5.49 5.49l.95-.96a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-    9-1-1
-  </a>
+    <!-- 911 FAB (native Flutter element - always visible) -->
+    <button class="fab">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.63 3.42 2 2 0 0 1 3.6 1h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.6a16 16 0 0 0 5.49 5.49l.95-.96a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+      9-1-1
+    </button>
+  </div>
 </div>
 
-<div class="note">
-  &#9432; The site may prompt for credentials. Enter: <strong>admin</strong> / <strong style="font-family:monospace">Dog8Cat12!@</strong><br>
-  This is the staging environment — the production app will not require a password.
-</div>
-
+<div class="note">&#9432; This simulator shows the target SafeVoice Nevada app design. The actual app wraps this interface as a WebView with a native Android/iOS shell.</div>
 <div class="btn-row">
-  <a href="safevoice-nevada.html" class="btn btn-ghost">&#8592; Back to Preview</a>
-  <a href="https://scottlawler.github.io/" class="btn btn-ghost">&#8962; Home</a>
+  <button class="btn-sm" onclick="goHome()">&#8962; Home</button>
+  <button class="btn-sm" onclick="showCats()">&#9776; Categories</button>
+  <button class="btn-sm" onclick="showChat()">&#128172; Chat</button>
+  <a href="safevoice-nevada.html" class="btn-sm">&#8592; Preview</a>
 </div>
-
-<div class="footer">
-  Simulates the Flutter native shell (AppBar, 911 FAB, offline detection)<br>
-  WebView content powered by VIGILITI &middot; <a href="https://vigiliti.com" target="_blank" rel="noopener">vigiliti.com</a>
-</div>
+<div class="footer">SafeVoice Nevada &middot; Powered by <a href="https://vigiliti.com" target="_blank">VIGILITI</a> &middot; <a href="/">scottlawler.github.io</a></div>
 
 <script>
-var prog = document.getElementById('prog');
-var loader = document.getElementById('loader');
-var pct = 0;
-var timer = setInterval(function(){
-  pct = Math.min(pct + (pct < 60 ? 8 : pct < 85 ? 3 : 1), 95);
-  prog.style.width = pct + '%';
-}, 300);
-
-function frameLoaded(){
-  clearInterval(timer);
-  prog.style.width='100%';
-  setTimeout(function(){ prog.style.opacity='0'; loader.classList.add('hidden'); }, 300);
+var selectedCats = new Set([1]);
+function goHome(){
+  document.getElementById('sv-home').style.display='flex';
+  document.getElementById('sv-cats').style.display='none';
+  document.getElementById('sv-chat').style.display='none';
 }
-function frameError(){
-  clearInterval(timer);
-  prog.style.background='#C8102E';
-  prog.style.width='100%';
-  loader.innerHTML='<p style="color:#C8102E">Unable to load &mdash; check your connection</p>';
+function showCats(){
+  document.getElementById('sv-home').style.display='none';
+  document.getElementById('sv-cats').style.display='block';
+  document.getElementById('sv-chat').style.display='none';
 }
-function reloadFrame(){
-  loader.classList.remove('hidden');
-  loader.style.display='flex';
-  pct=0; prog.style.width='0'; prog.style.opacity='1';
-  timer = setInterval(function(){
-    pct = Math.min(pct + (pct < 60 ? 8 : pct < 85 ? 3 : 1), 95);
-    prog.style.width = pct + '%';
-  }, 300);
-  document.getElementById('sv-frame').src = 'https://d3prfgmliqo3jq.cloudfront.net/';
+function showChat(){
+  document.getElementById('sv-home').style.display='none';
+  document.getElementById('sv-cats').style.display='none';
+  document.getElementById('sv-chat').style.display='flex';
+  document.getElementById('sv-chat').style.flexDirection='column';
 }
-
-function showReport(){ document.getElementById('sv-home').style.display='none'; document.getElementById('sv-contact').style.display='block'; }
-function showHome(){ document.getElementById('sv-home').style.display='block'; document.getElementById('sv-contact').style.display='none'; }
-function showMenu(){ document.getElementById('sv-menu').style.display='block'; }
-function hideMenu(){ document.getElementById('sv-menu').style.display='none'; }
-function showLang(){ document.getElementById('sv-lang').style.display='flex'; document.getElementById('sv-lang-inner').style.display='block'; }
-function hideLang(){ document.getElementById('sv-lang').style.display='none'; }
-
+function selectCat(el){
+  var radio = el.querySelector('.radio');
+  if(el.classList.contains('selected')){
+    el.classList.remove('selected');
+    radio.classList.remove('filled');
+    selectedCats.delete(el);
+  } else if(selectedCats.size < 2){
+    el.classList.add('selected');
+    radio.classList.add('filled');
+    selectedCats.add(el);
+  }
+}
 </script>
 </body>
 </html>

@@ -63,23 +63,98 @@ h1{color:#0A3247;font-size:1rem;font-weight:600;margin-bottom:4px;text-align:cen
   <div class="progress" id="prog"></div>
 
   <!-- WebView (iframe of the VIGILITI SafeVoice Nevada site) -->
-  <div class="webview">
-    <div class="webview-loading" id="loader">
-      <div class="spinner"></div>
-      <p>Loading SafeVoice Nevada&hellip;</p>
+    <div class="webview">
+      <div class="webview-loading hidden" id="loader">
+        <div class="spinner"></div>
+        <p>Loading SafeVoice Nevada&hellip;</p>
+      </div>
+      <!-- Built-in SafeVoice Nevada Home Screen Mockup -->
+      <!-- Based on actual site exploration of d3prfgmliqo3jq.cloudfront.net -->
+      <div id="sv-home" style="height:100%;overflow-y:auto;font-family:system-ui,sans-serif;background:#fff">
+        <!-- Top bar: Language + Menu -->
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid #eee">
+          <button onclick="showMenu()" style="background:none;border:none;cursor:pointer;padding:4px;line-height:1" title="Menu">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <button onclick="showLang()" style="display:flex;align-items:center;gap:5px;background:none;border:1px solid #ddd;border-radius:20px;padding:5px 12px;cursor:pointer;font-size:13px;color:#333">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+            English
+          </button>
+        </div>
+        <!-- Branding -->
+        <div style="text-align:center;padding:28px 20px 20px">
+          <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:4px">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#0A3247" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            <span style="font-size:1.3rem;font-weight:700;color:#0A3247">SafeVoice Nevada</span>
+          </div>
+          <div style="font-size:11px;color:#969696;letter-spacing:.5px">Nevada Department of Education</div>
+        </div>
+        <!-- Report a Tip Button -->
+        <div style="padding:0 20px 20px">
+          <button onclick="showReport()" style="width:100%;background:#0A3247;color:#fff;border:none;border-radius:8px;padding:16px;font-size:1.05rem;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            Report a Tip
+          </button>
+        </div>
+        <!-- Cyber notice -->
+        <div style="margin:0 20px 16px;background:#EBF4F9;border-left:4px solid #276686;border-radius:4px;padding:12px 14px;font-size:13px;color:#0A3247">
+          <strong>Cyber Incident Reporting:</strong> For cyber incidents, visit the 
+          <a href="https://ag.nv.gov" target="_blank" style="color:#276686">Nevada Attorney General</a>.
+        </div>
+        <!-- Emergency notice -->
+        <div style="margin:0 20px 16px;background:#FFF3CD;border:1px solid #FBBF24;border-radius:8px;padding:12px 14px;text-align:center">
+          <div style="font-size:13px;color:#92400E;margin-bottom:8px">
+            If you or someone else is in <strong>immediate danger</strong>
+          </div>
+          <a href="tel:911" style="display:inline-flex;align-items:center;gap:6px;background:#C8102E;color:#fff;border-radius:6px;padding:8px 20px;font-weight:700;font-size:14px;text-decoration:none">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.63 3.42 2 2 0 0 1 3.6 1h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.6a16 16 0 0 0 5.49 5.49l.95-.96a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+            Call 911
+          </a>
+        </div>
+        <!-- Legal notice -->
+        <div style="margin:0 20px 20px;font-size:12px;color:#969696;line-height:1.5;border-top:1px solid #eee;padding-top:16px">
+          <strong>Before you submit:</strong> I understand that knowingly making a false report is a crime under Nevada law and may result in fines, imprisonment, or both.
+          <br><br>
+          <a href="https://doe.nv.gov" target="_blank" style="color:#276686;font-size:11px">Nevada Department of Education ↗</a>
+        </div>
+      </div>
+      <!-- Contact Screen -->
+      <div id="sv-contact" style="display:none;height:100%;overflow-y:auto;font-family:system-ui,sans-serif;background:#fff;padding:20px">
+        <div style="font-size:1rem;font-weight:700;color:#0A3247;margin-bottom:16px">Please provide your contact information</div>
+        <div style="border:1px solid #CED3DF;border-radius:8px;padding:16px;margin-bottom:12px;cursor:pointer;background:#EBF4F9" onclick="">
+          <div style="font-weight:600;color:#0A3247;margin-bottom:3px">Please contact me</div>
+          <div style="font-size:12px;color:#969696">Investigators may use this information to follow up with you.</div>
+        </div>
+        <div style="border:2px solid #0A3247;border-radius:8px;padding:16px;margin-bottom:20px;cursor:pointer" onclick="">
+          <div style="font-weight:600;color:#0A3247;margin-bottom:3px">&#10003; I wish to remain anonymous</div>
+          <div style="font-size:12px;color:#969696">Your report is filed without contact details.</div>
+        </div>
+        <button onclick="showHome()" style="width:100%;background:#0A3247;color:#fff;border:none;border-radius:8px;padding:14px;font-size:1rem;font-weight:700;cursor:pointer">
+          Get Started
+        </button>
+        <button onclick="showHome()" style="width:100%;background:none;border:none;color:#276686;padding:12px;cursor:pointer;font-size:14px;margin-top:4px">
+          ← Back
+        </button>
+      </div>
+      <!-- Menu drawer overlay -->
+      <div id="sv-menu" style="display:none;position:absolute;inset:0;background:rgba(0,0,0,.4);z-index:50" onclick="hideMenu()">
+        <div style="width:75%;height:100%;background:#fff;padding:24px 20px" onclick="event.stopPropagation()">
+          <div style="font-weight:700;color:#0A3247;font-size:1rem;margin-bottom:20px">Menu</div>
+          <div onclick="showHome();hideMenu()" style="padding:12px 0;border-bottom:1px solid #eee;cursor:pointer;color:#333;font-size:14px">Home</div>
+          <a href="https://doe.nv.gov/offices/osrle/school-safety/safe-voice" target="_blank" style="display:block;padding:12px 0;border-bottom:1px solid #eee;color:#276686;font-size:14px;text-decoration:none">SafeVoice Nevada ↗</a>
+          <a href="https://doe.nv.gov/offices/osrle/school-safety/bullying" target="_blank" style="display:block;padding:12px 0;color:#276686;font-size:14px;text-decoration:none">Bullying / Cyberbullying ↗</a>
+        </div>
+      </div>
+      <!-- Language picker -->
+      <div id="sv-lang" style="display:none;position:absolute;inset:0;background:rgba(0,0,0,.4);z-index:50;display:flex;align-items:flex-end" onclick="hideLang()">
+        <div style="display:none;width:100%;background:#fff;border-radius:16px 16px 0 0;padding:16px 20px;max-height:60%;overflow-y:auto" id="sv-lang-inner" onclick="event.stopPropagation()">
+          <div style="font-weight:700;color:#0A3247;margin-bottom:12px;font-size:14px">Select Language</div>
+          <div onclick="hideLang()" style="padding:10px 0;border-bottom:1px solid #eee;cursor:pointer;font-size:14px;color:#333">English</div><div onclick="hideLang()" style="padding:10px 0;border-bottom:1px solid #eee;cursor:pointer;font-size:14px;color:#333">Español</div><div onclick="hideLang()" style="padding:10px 0;border-bottom:1px solid #eee;cursor:pointer;font-size:14px;color:#333">Français</div><div onclick="hideLang()" style="padding:10px 0;border-bottom:1px solid #eee;cursor:pointer;font-size:14px;color:#333">Af-Soomaali</div><div onclick="hideLang()" style="padding:10px 0;border-bottom:1px solid #eee;cursor:pointer;font-size:14px;color:#333">नेपाली</div><div onclick="hideLang()" style="padding:10px 0;border-bottom:1px solid #eee;cursor:pointer;font-size:14px;color:#333">Kreyòl Ayisyen</div><div onclick="hideLang()" style="padding:10px 0;border-bottom:1px solid #eee;cursor:pointer;font-size:14px;color:#333">العربية</div><div onclick="hideLang()" style="padding:10px 0;border-bottom:1px solid #eee;cursor:pointer;font-size:14px;color:#333">Deutsch</div><div onclick="hideLang()" style="padding:10px 0;border-bottom:1px solid #eee;cursor:pointer;font-size:14px;color:#333">中文</div><div onclick="hideLang()" style="padding:10px 0;border-bottom:1px solid #eee;cursor:pointer;font-size:14px;color:#333">हिन्दी</div><div onclick="hideLang()" style="padding:10px 0;border-bottom:1px solid #eee;cursor:pointer;font-size:14px;color:#333">יידיש</div>
+        </div>
+      </div>
     </div>
-    <iframe
-      id="sv-frame"
-      src="https://d3prfgmliqo3jq.cloudfront.net/"
-      onload="frameLoaded()"
-      onerror="frameError()"
-      sandbox="allow-scripts allow-forms allow-same-origin allow-popups allow-downloads"
-      allow="camera; microphone; geolocation"
-      title="SafeVoice Nevada Tip Reporting Interface">
-    </iframe>
-  </div>
 
-  <!-- Native 911 emergency FAB (always visible, calls real 911) -->
+  <!-- Native 911ve 911 emergency FAB (always visible, calls real 911) -->
   <a href="tel:911" class="fab">
     <svg viewBox="0 0 24 24" fill="currentColor"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.63 3.42 2 2 0 0 1 3.6 1h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.6a16 16 0 0 0 5.49 5.49l.95-.96a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
     9-1-1
@@ -131,6 +206,14 @@ function reloadFrame(){
   }, 300);
   document.getElementById('sv-frame').src = 'https://d3prfgmliqo3jq.cloudfront.net/';
 }
+
+function showReport(){ document.getElementById('sv-home').style.display='none'; document.getElementById('sv-contact').style.display='block'; }
+function showHome(){ document.getElementById('sv-home').style.display='block'; document.getElementById('sv-contact').style.display='none'; }
+function showMenu(){ document.getElementById('sv-menu').style.display='block'; }
+function hideMenu(){ document.getElementById('sv-menu').style.display='none'; }
+function showLang(){ document.getElementById('sv-lang').style.display='flex'; document.getElementById('sv-lang-inner').style.display='block'; }
+function hideLang(){ document.getElementById('sv-lang').style.display='none'; }
+
 </script>
 </body>
 </html>

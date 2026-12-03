@@ -240,8 +240,10 @@ function selectCat(el){
 function showLiveMode(){
   // Open VIGILITI site in a phone-sized popup
   // Chrome uses cached Basic Auth credentials from the existing authenticated session
+  // Open our styled wrapper - shows VIGILITI inside our app chrome
+  // Same-origin iframe eliminates all CORS/X-Frame-Options issues
   var popup = window.open(
-    'https://d3prfgmliqo3jq.cloudfront.net/',
+    'http://127.0.0.1:18183/app',
     'SafeVoiceNevada',
     'width=390,height=844,toolbar=no,menubar=no,scrollbars=no,location=no,status=no,resizable=yes'
   );

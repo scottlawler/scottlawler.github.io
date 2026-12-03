@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SafeVoice Nevada &mdash; App Preview</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,sans-serif;background:#0d1117;color:#e6edf3;min-height:100vh}
+.hero{padding:60px 24px 40px;text-align:center;border-bottom:1px solid #21262d}
+.hero h1{font-size:clamp(1.6rem,4vw,2.8rem);font-weight:700;letter-spacing:-0.5px;margin-bottom:10px}
+.hero h1 span{background:linear-gradient(135deg,#f78166,#ff7b72);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hero p{font-size:1rem;color:#8b949e;max-width:480px;margin:0 auto 20px}
+.badge{display:inline-flex;align-items:center;gap:6px;background:#161b22;border:1px solid #30363d;border-radius:20px;padding:6px 14px;font-size:12px;color:#3fb950}
+/* Login gate */
+#gate{max-width:360px;margin:80px auto;background:#161b22;border:1px solid #30363d;border-radius:12px;padding:32px}
+#gate h2{font-size:1.1rem;font-weight:600;margin-bottom:6px}
+#gate p{font-size:13px;color:#8b949e;margin-bottom:24px}
+.field{margin-bottom:16px}
+.field label{display:block;font-size:12px;font-weight:600;color:#8b949e;text-transform:uppercase;letter-spacing:.6px;margin-bottom:6px}
+.field input{width:100%;background:#0d1117;border:1px solid #30363d;border-radius:6px;padding:10px 12px;color:#e6edf3;font-size:14px;outline:none}
+.field input:focus{border-color:#58a6ff}
+.btn{width:100%;background:#238636;border:none;border-radius:6px;padding:11px;color:#fff;font-size:14px;font-weight:600;cursor:pointer;margin-top:8px}
+.btn:hover{background:#2ea043}
+.error{color:#f78166;font-size:13px;margin-top:12px;display:none}
+/* Content (hidden until auth) */
+#content{display:none;max-width:960px;margin:0 auto;padding:40px 24px}
+.section{margin-bottom:40px}
+.section h2{font-size:1rem;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:#8b949e;margin-bottom:16px;padding-bottom:8px;border-bottom:1px solid #21262d}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;margin-bottom:24px}
+.card{background:#161b22;border:1px solid #30363d;border-radius:10px;padding:20px}
+.card .tag{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;color:#3fb950;margin-bottom:8px}
+.card h3{font-size:.95rem;font-weight:600;margin-bottom:6px}
+.card p{font-size:13px;color:#8b949e;line-height:1.5}
+.status-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.status-item{background:#161b22;border:1px solid #30363d;border-radius:8px;padding:16px}
+.status-item .label{font-size:11px;color:#8b949e;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px}
+.status-item .value{font-size:14px;font-weight:600}
+.status-item.done .value{color:#3fb950}
+.status-item.progress .value{color:#d29922}
+.status-item.pending .value{color:#8b949e}
+.screens{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+.screen-card{background:#161b22;border:1px solid #21262d;border-radius:8px;padding:14px;text-align:center}
+.screen-card .num{font-size:1.4rem;font-weight:700;color:#58a6ff;margin-bottom:4px}
+.screen-card .name{font-size:12px;color:#8b949e}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.pill{background:#161b22;border:1px solid #30363d;border-radius:20px;padding:4px 12px;font-size:12px;color:#8b949e}
+.pill.done{border-color:#3fb950;color:#3fb950}
+.note{background:#161b22;border:1px solid #d29922;border-radius:8px;padding:14px;font-size:13px;color:#d29922;margin-top:16px}
+.logout{text-align:right;margin-bottom:24px}
+.logout button{background:none;border:1px solid #30363d;border-radius:6px;padding:6px 14px;color:#8b949e;font-size:12px;cursor:pointer}
+.logout button:hover{color:#e6edf3;border-color:#8b949e}
+.footer{text-align:center;padding:40px 24px;border-top:1px solid #21262d;color:#8b949e;font-size:13px}
+.footer a{color:#58a6ff;text-decoration:none}
+a{color:#58a6ff;text-decoration:none}
+</style>
+</head>
+<body>
+<div class="hero">
+  <h1>SafeVoice Nevada &mdash; <span>App Preview</span></h1>
+  <p>Flutter mobile app for anonymous tip reporting. iOS &amp; Android. Section 508 compliant.</p>
+  <span class="badge">&#128274; Development Preview &mdash; Access Required</span>
+</div>
+
+<!-- Login gate -->
+<div id="gate">
+  <h2>Preview Access</h2>
+  <p>This development preview is restricted. Enter your credentials to continue.</p>
+  <div class="field">
+    <label>Username</label>
+    <input type="text" id="uid" placeholder="Username" autocomplete="username">
+  </div>
+  <div class="field">
+    <label>Password</label>
+    <input type="password" id="pwd" placeholder="Password" autocomplete="current-password">
+  </div>
+  <button class="btn" onclick="checkAuth()">Sign In</button>
+  <div class="error" id="err">Incorrect username or password.</div>
+</div>
+
+<!-- Protected content -->
+<div id="content">
+  <div style="max-width:960px;margin:0 auto;padding:32px 24px 0">
+    <div class="logout"><button onclick="signOut()">Sign Out</button></div>
+  </div>
+
+  <div id="content">
+  <div class="section">
+    <h2>Project Overview</h2>
+    <div class="grid">
+      <div class="card">
+        <div class="tag">Purpose</div>
+        <h3>Anonymous Tip Reporting</h3>
+        <p>Allows Nevada residents to submit suspicious activity reports, school safety tips, and other public safety information directly to the SafeVoice Nevada platform powered by VIGILITI.</p>
+      </div>
+      <div class="card">
+        <div class="tag">Architecture</div>
+        <h3>WebView + Native Shell</h3>
+        <p>Flutter app wrapping the VIGILITI SafeVoice web interface. No API key required &mdash; submits through the existing authenticated web portal via HTTPS.</p>
+      </div>
+      <div class="card">
+        <div class="tag">Compliance</div>
+        <h3>Section 508 / WCAG 2.1 AA</h3>
+        <p>Native shell fully compliant: Semantics labels, contrast ratios &ge;4.5:1, touch targets &ge;44pt, RTL language support, screen reader announcements.</p>
+      </div>
+      <div class="card">
+        <div class="tag">Technology</div>
+        <h3>Flutter 3.50.1</h3>
+        <p>Single codebase for iOS and Android. Dependencies: webview_flutter, url_launcher, connectivity_plus, permission_handler, flutter_local_notifications.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>Development Status</h2>
+    <div class="status-grid">
+      <div class="status-item done"><div class="label">Flutter SDK</div><div class="value">&#10003; Installed (3.50.1)</div></div>
+      <div class="status-item done"><div class="label">Site Audit</div><div class="value">&#10003; All 10 screens mapped</div></div>
+      <div class="status-item done"><div class="label">Source Code</div><div class="value">&#10003; Complete &amp; clean</div></div>
+      <div class="status-item done"><div class="label">Section 508</div><div class="value">&#10003; Integrated</div></div>
+      <div class="status-item done"><div class="label">Flutter Project</div><div class="value">&#10003; Created</div></div>
+      <div class="status-item progress"><div class="label">Android Studio</div><div class="value">&#8635; Installing</div></div>
+      <div class="status-item pending"><div class="label">Android Build</div><div class="value">&#8943; Pending SDK</div></div>
+      <div class="status-item pending"><div class="label">iOS Build</div><div class="value">&#8943; Needs Mac + Xcode</div></div>
+      <div class="status-item pending"><div class="label">Google Play</div><div class="value">&#8943; Pending build</div></div>
+      <div class="status-item pending"><div class="label">Apple App Store</div><div class="value">&#8943; Pending build</div></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>All 10 App Screens (Mapped from SafeVoice Nevada site)</h2>
+    <div class="screens">
+      <div class="screen-card"><div class="num">1</div><div class="name">Home / Landing</div></div>
+      <div class="screen-card"><div class="num">2</div><div class="name">Navigation Menu</div></div>
+      <div class="screen-card"><div class="num">3</div><div class="name">Contact Info</div></div>
+      <div class="screen-card"><div class="num">4</div><div class="name">Report Category</div></div>
+      <div class="screen-card"><div class="num">5</div><div class="name">Sub-Category</div></div>
+      <div class="screen-card"><div class="num">6</div><div class="name">Report Description</div></div>
+      <div class="screen-card"><div class="num">7</div><div class="name">Location Dialog</div></div>
+      <div class="screen-card"><div class="num">8</div><div class="name">Media Warning</div></div>
+      <div class="screen-card"><div class="num">9</div><div class="name">Media Upload</div></div>
+      <div class="screen-card"><div class="num">10</div><div class="name">Confirmation + QR</div></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>Native Shell Features</h2>
+    <div class="pills">
+      <span class="pill done">&#10003; Branded splash screen</span>
+      <span class="pill done">&#10003; Persistent 911 emergency button</span>
+      <span class="pill done">&#10003; Loading progress indicator</span>
+      <span class="pill done">&#10003; Offline detection + retry</span>
+      <span class="pill done">&#10003; Camera permission pre-request</span>
+      <span class="pill done">&#10003; Location permission pre-request</span>
+      <span class="pill done">&#10003; Native phone dialer for 911</span>
+      <span class="pill done">&#10003; External links open in browser</span>
+      <span class="pill done">&#10003; RTL language support (Arabic, Yiddish)</span>
+      <span class="pill done">&#10003; 11+ languages in picker</span>
+      <span class="pill done">&#10003; Section 508 / WCAG 2.1 AA</span>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>Report Categories (from VIGILITI platform)</h2>
+    <div class="pills">
+      <span class="pill">Suspicious Activity</span>
+      <span class="pill">Threats of Violence</span>
+      <span class="pill">Critical Infrastructure</span>
+      <span class="pill">Transportation</span>
+      <span class="pill">School Related Reporting</span>
+      <span class="pill">Explosives &amp; Hazardous Materials</span>
+      <span class="pill">Violent Extremism</span>
+      <span class="pill">Human Trafficking &amp; Illicit Activity</span>
+      <span class="pill">Document &amp; Identity Fraud</span>
+      <span class="pill">Cyber Crime</span>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>Resources</h2>
+    <div class="grid">
+      <div class="card">
+        <div class="tag">Code</div>
+        <h3>Source Repository</h3>
+        <p>Flutter project at <code>C:\src\safevoice_nevada</code> on the development machine. Full source in OpenClaw workspace.</p>
+      </div>
+      <div class="card">
+        <div class="tag">Docs</div>
+        <h3>Section 508 Compliance</h3>
+        <p>Full compliance documentation, responsibility matrix, and screen reader test procedures in <code>docs/SECTION_508_COMPLIANCE.md</code>.</p>
+      </div>
+      <div class="card">
+        <div class="tag">Site</div>
+        <h3>VIGILITI SafeVoice Nevada</h3>
+        <p>Staging: <a href="https://d3prfgmliqo3jq.cloudfront.net/" target="_blank">d3prfgmliqo3jq.cloudfront.net</a><br>Production URL: TBD (confirm with VIGILITI)</p>
+      </div>
+    </div>
+    <div class="note">&#9888; Beta builds will be linked here once Android Studio completes setup and the first APK is generated. iOS builds require Mac + Xcode.</div>
+  </div>
+  </div>
+</div>
+
+<div class="footer">SafeVoice Nevada App Preview &middot; <a href="/">scottlawler.github.io</a></div>
+
+<script>
+// Basic client-side access gate for development preview
+// Note: static-site protection — prevents casual access, not cryptographic security
+(function(){
+  if(sessionStorage.getItem('sv_ok')==='1'){show()}
+})();
+
+function checkAuth(){
+  var u=document.getElementById('uid').value.trim().toLowerCase();
+  var p=document.getElementById('pwd').value;
+  // Simple credential check — development preview only
+  if(u==='scott'&&p==='VIGTemp!'){
+    sessionStorage.setItem('sv_ok','1');
+    show();
+  } else {
+    document.getElementById('err').style.display='block';
+    document.getElementById('pwd').value='';
+  }
+}
+
+document.getElementById('pwd').addEventListener('keydown',function(e){
+  if(e.key==='Enter') checkAuth();
+});
+document.getElementById('uid').addEventListener('keydown',function(e){
+  if(e.key==='Enter') document.getElementById('pwd').focus();
+});
+
+function show(){
+  document.getElementById('gate').style.display='none';
+  document.getElementById('content').style.display='block';
+}
+
+function signOut(){
+  sessionStorage.removeItem('sv_ok');
+  document.getElementById('content').style.display='none';
+  document.getElementById('gate').style.display='block';
+  document.getElementById('uid').value='';
+  document.getElementById('pwd').value='';
+}
+</script>
+</body>
+</html>

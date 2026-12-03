@@ -6,26 +6,26 @@
 <title>SafeVoice Nevada &mdash; App Simulator</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:#1a1a2e;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:system-ui,-apple-system,sans-serif;padding:20px}
+body{background:#0d1824;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:system-ui,-apple-system,sans-serif;padding:20px}
 h1{color:#e6edf3;font-size:1rem;font-weight:600;margin-bottom:4px;text-align:center}
 .sub{color:#8b949e;font-size:12px;margin-bottom:28px;text-align:center}
 /* Phone chrome */
 .phone{position:relative;width:375px;height:720px;background:#0d0d0d;border-radius:48px;border:8px solid #2a2a3e;box-shadow:0 30px 80px rgba(0,0,0,.7),inset 0 0 0 1px #3a3a5e;overflow:hidden;display:flex;flex-direction:column}
 .phone::before{content:'';position:absolute;top:12px;left:50%;transform:translateX(-50%);width:80px;height:6px;background:#2a2a3e;border-radius:3px;z-index:10}
 /* Native AppBar */
-.appbar{flex-shrink:0;background:#1B3A6B;height:56px;display:flex;align-items:center;padding:0 8px 0 16px;gap:8px;padding-top:20px}
+.appbar{flex-shrink:0;background:#0A3247;height:56px;display:flex;align-items:center;padding:0 8px 0 16px;gap:8px;padding-top:20px}
 .appbar-title{color:#fff;font-size:15px;font-weight:600;letter-spacing:.3px;display:flex;align-items:center;gap:6px;flex:1}
 .appbar-title svg{opacity:.7}
 .reload-btn{color:#fff;opacity:.8;background:none;border:none;cursor:pointer;padding:6px;border-radius:4px;display:flex;align-items:center;justify-content:center}
 .reload-btn:hover{background:rgba(255,255,255,.12)}
 /* Loading bar */
-.progress{height:3px;background:#4A90D9;width:0%;transition:width .3s ease;flex-shrink:0}
+.progress{height:3px;background:#276686;width:0%;transition:width .3s ease;flex-shrink:0}
 /* WebView area */
 .webview{flex:1;position:relative;background:#fff;overflow:hidden}
 .webview iframe{width:100%;height:100%;border:none;display:block}
 .webview-loading{position:absolute;inset:0;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;z-index:5}
 .webview-loading.hidden{display:none}
-.spinner{width:36px;height:36px;border:3px solid #e5e7eb;border-top-color:#1B3A6B;border-radius:50%;animation:spin .8s linear infinite}
+.spinner{width:36px;height:36px;border:3px solid #e5e7eb;border-top-color:#0A3247;border-radius:50%;animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 .webview-loading p{color:#6b7280;font-size:13px}
 /* 911 FAB */

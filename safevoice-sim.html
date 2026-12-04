@@ -228,12 +228,10 @@ function selectCat(el){
 }
 
 function showLiveMode(){
-  // Open VIGILITI via Railway HTTPS proxy
-  // Use _blank to always create a fresh window (avoids reusing old portal window)
-  window.open(
-    'https://safevoice-proxy-production.up.railway.app/app',
-    '_blank'
-  );
+  // Opens the actual VIGILITI SafeVoice Nevada site
+  // Works in YOUR Chrome (Cognito credentials cached from admin access)
+  // All 10 screens + full navigation work; use admin/Dog8Cat12!@ for Basic Auth if prompted
+  window.open('https://d3prfgmliqo3jq.cloudfront.net/', '_blank');
 }
 function showStaticMode(){ goHome(); }
 </script>
